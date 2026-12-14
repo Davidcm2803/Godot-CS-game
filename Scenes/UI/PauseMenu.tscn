@@ -1,0 +1,200 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/PauseMenu.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/resume_normal.png" id="2_res_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/resume_hover.png" id="3_res_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/controls_normal.png" id="4_ctrl_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/controls_hover.png" id="5_ctrl_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/quit_normal.png" id="6_quit_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/quit_hover.png" id="7_quit_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/back_normal.png" id="8_back_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/back_hover.png" id="9_back_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/restart_normal.png" id="10_rst_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/restart_hover.png" id="11_rst_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/home_normal.png" id="12_hom_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/home_hover.png" id="13_hom_h"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/audio_normal.png" id="14_aud_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/audio_hover.png" id="15_aud_h"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.06, 0.06, 0.08, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.12, 0.16, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_size = 18
+
+[node name="PauseMenu" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.04, 0.78)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 22
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
+
+[node name="RootVBox" type="VBoxContainer" parent="CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.96, 0.98, 1)
+theme_override_font_sizes/font_size = 28
+text = "ONE THUNDER"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/Card/Margin/RootVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.76, 0.12, 0.16, 0.9)
+
+[node name="Subtitle" type="Label" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.22, 0.26, 1)
+theme_override_font_sizes/font_size = 13
+text = "P A U S A"
+horizontal_alignment = 1
+
+[node name="MainPage" type="VBoxContainer" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResumeButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(210, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("2_res_n")
+texture_pressed = ExtResource("3_res_h")
+texture_hover = ExtResource("3_res_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ControlsButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(210, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("4_ctrl_n")
+texture_pressed = ExtResource("5_ctrl_h")
+texture_hover = ExtResource("5_ctrl_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="QuitButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(210, 70)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("6_quit_n")
+texture_pressed = ExtResource("7_quit_h")
+texture_hover = ExtResource("7_quit_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="QuickRow" type="HBoxContainer" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="RestartButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage/QuickRow"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+tooltip_text = "Reiniciar nivel"
+texture_normal = ExtResource("10_rst_n")
+texture_pressed = ExtResource("11_rst_h")
+texture_hover = ExtResource("11_rst_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="HomeButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage/QuickRow"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+tooltip_text = "Volver al nivel inicial"
+texture_normal = ExtResource("12_hom_n")
+texture_pressed = ExtResource("13_hom_h")
+texture_hover = ExtResource("13_hom_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="AudioButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage/QuickRow"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+tooltip_text = "Silenciar sonido"
+texture_normal = ExtResource("14_aud_n")
+texture_pressed = ExtResource("15_aud_h")
+texture_hover = ExtResource("15_aud_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Hint" type="Label" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.62, 1)
+theme_override_font_sizes/font_size = 12
+text = "[ESC] Reanudar"
+horizontal_alignment = 1
+
+[node name="ControlsPage" type="VBoxContainer" parent="CenterContainer/Card/Margin/RootVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsText" type="Label" parent="CenterContainer/Card/Margin/RootVBox/ControlsPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "A / D           Moverse
+Espacio / W     Saltar
+Clic Izq.       Ataque de onda
+Clic Der.       Ataque cuerpo a cuerpo
+E               Ataque normal / aéreo
+L               Dash (invencible)
+Q               Parry
+F               Poción (cura 100% vida)
+Esc             Pausa"
+horizontal_alignment = 1
+
+[node name="BackButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/ControlsPage"]
+custom_minimum_size = Vector2(180, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("8_back_n")
+texture_pressed = ExtResource("9_back_h")
+texture_hover = ExtResource("9_back_h")
+ignore_texture_size = true
+stretch_mode = 5

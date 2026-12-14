@@ -1,121 +1,120 @@
 using Godot;
 
-// IA del enemigo. Maneja patrulla, detección, combate y daño.
-// Animaciones: Idle, Running, Attack, Death.
-// Patrulla automáticamente desde su posición inicial usando PatrolRange.
-// Cuando detecta al jugador se obsesiona: lo persigue, se queda en rango y ataca sin parar.
+/// <summary>
+/// IA del enemigo (núcleo). Maneja el ciclo de vida de Godot, las referencias
+/// a nodos, la máquina de estados central, el loop de física y la barra de
+/// vida flotante. El resto de la lógica vive repartida en los demás
+/// archivos parciales:
+///   EnemyMovement.cs  -> Patrol / Idle / Chase, gravedad
+///   EnemyCombat.cs    -> PreAttack / Attack / Hurt / Stunned, daño y muerte
+///   EnemyDetection.cs -> detección del jugador por distancia (Aggro/Deaggro/Attack range)
+///   EnemyAnimator.cs  -> animación, escala y orientación del sprite
+///
+/// Todos declaran "public partial class EnemyAI : CharacterBody2D" por lo
+/// que el compilador los une en un solo tipo: mismo nodo, mismas señales,
+/// mismos campos accesibles entre archivos.
+///
+/// HERENCIA: los campos que las subclases (EnemyFlying, EnemyRanged,
+/// EnemyBoss) puedan necesitar están marcados "protected" en vez de
+/// "private", y los métodos de comportamiento son "protected virtual" para
+/// poder hacer override sin reescribir todo el enemigo.
+/// </summary>
 public partial class EnemyAI : CharacterBody2D
 {
-	[ExportGroup("Movement")]
-	[Export] public float PatrolSpeed  { get; set; } = 60f;
-	[Export] public float ChaseSpeed   { get; set; } = 140f;
-	[Export] public float Gravity      { get; set; } = 900f;
-	[Export] public float MaxFallSpeed { get; set; } = 600f;
+	[ExportGroup("Datos del enemigo")]
+	// Recurso .tres con todos los valores balanceables (vida, velocidad,
+	// rangos, daño, tamaño en pantalla). Asigná uno distinto por tipo de
+	// enemigo (normal, volador, mago, jefe) sin tocar código.
+	[Export] public EnemyStats Stats { get; set; }
 
-	[ExportGroup("Patrol")]
-	// Tiempo de espera al llegar a un extremo de la patrulla
-	[Export] public float IdleWaitTime { get; set; } = 1.5f;
-	// Distancia en píxeles que patrulla hacia cada lado desde su posición inicial
-	[Export] public float PatrolRange  { get; set; } = 150f;
-	// Cuántos frames espera antes de empezar a patrullar — evita que salga corriendo al arrancar
-	[Export] public float StartDelay   { get; set; } = 0.3f;
+	[ExportGroup("Debug")]
+	// Activa los GD.Print de diagnóstico repartidos en los archivos parciales.
+	// Dejalo en false para no ensuciar la consola en partidas normales.
+	[Export] public bool DebugLogs { get; set; } = false;
 
-	[ExportGroup("Combat")]
-	// Duración total del ataque, se calcula automáticamente desde la animación
-	[Export] public float AttackDuration { get; set; } = 0.60f;
-	// Momento en que el hitbox se activa durante el ataque
-	[Export] public float AttackHitStart { get; set; } = 0.15f;
-	// Momento en que el hitbox se desactiva durante el ataque
-	[Export] public float AttackHitEnd   { get; set; } = 0.45f;
-	// Tiempo de espera entre ataques
-	[Export] public float AttackCooldown { get; set; } = 0.8f;
-	// Duración del estado de daño recibido
-	[Export] public float HurtDuration   { get; set; } = 0.35f;
-	// Fuerza del empuje al recibir un golpe
-	[Export] public float KnockbackForce { get; set; } = 180f;
+	// Posición vertical de la barra de vida sobre la cabeza del enemigo (origen en pies)
+	[Export] public float HealthBarOffsetY { get; set; } = -105f;
 
-	// Posición vertical de la barra de vida sobre la cabeza del enemigo
-	[Export] public float HealthBarOffsetY { get; set; } = -80f;
+	public enum State { Patrol, Idle, Chase, PreAttack, Attack, Evade, Hurt, Stunned, Dead }
 
-	public enum State { Patrol, Idle, Chase, PreAttack, Attack, Hurt, Stunned, Dead }
+	protected State _state = State.Patrol;
+	public State CurrentState => _state;
 
-	private State _state = State.Patrol;
-	public  State CurrentState => _state;
+	// Seguridad de muerte: evita dobles tweens y garantiza QueueFree aunque falle AnimationFinished
+	protected bool  _deathFadeStarted    = false;
+	protected float _deathFailsafeTimer  = 0f;
 
-	private float _attackTimer    = 0f;
-	private float _attackCdTimer  = 0f;
-	private float _hurtTimer      = 0f;
-	private float _idleTimer      = 0f;
-	private float _preAttackTimer = 0f;
-	private float _startDelayTimer = 0f;   // evita que el enemigo corra al arrancar
-	private bool  _attackFinished = false;
-	private bool  _startReady     = false; // true cuando el delay inicial terminó
+	// Solo los enemigos comunes pueden ser jalados/cambiados de lado con AttackB (no los jefes)
+	public virtual bool CanBePulled => true;
 
-	// Tiempo de telegrafía antes de atacar
-	private const float PreAttackDuration = 0.15f;
+	// --- Referencias a nodos hijos (protected: las subclases pueden necesitarlas) ---
+	protected AnimatedSprite2D _sprite;
+	protected HealthSystem     _health;
+	protected PostureSystem    _posture;
+	protected Hitbox           _attackHitbox;
+	protected Hurtbox          _hurtbox;
+	protected CollisionShape2D _bodyCollision;
+	protected ProgressBar      _healthBar;
 
-	private int    _facingDir     = -1;
-	private int    _patrolDir     =  1;
-	private float  _patrolOriginX =  0f;
-	private bool   _playerInSight = false;
-	private bool   _playerInRange = false;
-	private Node2D _player        = null;
+	protected Vector2 _baseSpriteScale;
+	protected readonly FacingMirror _facingMirror = new();
 
-	// Posiciones locales originales de las zonas — se usan para voltearlas
-	// junto con el sprite cuando el enemigo cambia de dirección.
-	private Vector2 _detectionZoneBaseLocalPos;
-	private Vector2 _attackZoneBaseLocalPos;
-
-	private AnimatedSprite2D _sprite;
-	private HealthSystem     _health;
-	private PostureSystem    _posture;
-	private Hitbox           _attackHitbox;
-	private Hurtbox          _hurtbox;
-	private Area2D           _detectionZone;
-	private Area2D           _attackZone;
-	private ProgressBar      _healthBar;
+	protected System.Collections.Generic.Dictionary<string, float> _animScaleFactor = new();
+	protected const string ReferenceAnimation = "Idle";
 
 	public override void _Ready()
 	{
-		_sprite        = GetNode<AnimatedSprite2D>("AnimatedSprite");
-		_health        = GetNode<HealthSystem>("HealthSystem");
-		_posture       = GetNode<PostureSystem>("PostureSystem");
+		// Persistencia estilo Souls: si este enemigo/boss ya murió y aún no se descansó
+		// en un checkpoint, permanece muerto al volver a entrar a la escena.
+		if (SceneTransition.Instance != null && SceneTransition.Instance.IsEnemyDefeated(GetPersistentId()))
+		{
+			QueueFree();
+			return;
+		}
+
+		_sprite       = GetNode<AnimatedSprite2D>("AnimatedSprite");
+		_health       = GetNode<HealthSystem>("HealthSystem");
+		_posture      = GetNode<PostureSystem>("PostureSystem");
 		_attackHitbox  = GetNodeOrNull<Hitbox>("AttackHitbox");
 		_hurtbox       = GetNodeOrNull<Hurtbox>("Hurtbox");
-		_detectionZone = GetNode<Area2D>("DetectionZone");
-		_attackZone    = GetNode<Area2D>("AttackZone");
+		_bodyCollision = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
 
-		if (_attackHitbox == null) GD.PrintErr("[Enemy] AttackHitbox sin script");
-		if (_hurtbox      == null) GD.PrintErr("[Enemy] Hurtbox sin script");
+		_facingMirror.TrackShapesOf(_attackHitbox);
+		_facingMirror.TrackShapesOf(_hurtbox);
 
-		// Guarda la posición local original de las zonas ANTES de tocarlas,
-		// para poder reflejarlas en X cuando el enemigo mire hacia la izquierda.
-		_detectionZoneBaseLocalPos = _detectionZone.Position;
-		_attackZoneBaseLocalPos    = _attackZone.Position;
+		// Aplica los valores del recurso EnemyStats a los campos exportados
+		// que viven en los otros archivos parciales (PatrolSpeed, ChaseSpeed,
+		// AggroRange, etc). Es parte de la misma clase gracias a "partial".
+		ApplyStats();
 
-		// Calcula la duración real del ataque desde la animación
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] _Ready — MaxHealth={_health?.MaxHealth}");
+
+		// Calcula la duración real del ataque desde la animación, así no hay
+		// que ir a mano cada vez que cambia el sprite sheet.
 		var frames     = _sprite.SpriteFrames;
 		int frameCount = frames.GetFrameCount("Attack");
 		float fps      = (float)frames.GetAnimationSpeed("Attack");
 		AttackDuration = (fps > 0f) ? (frameCount / fps) : 0.60f;
 
 		_sprite.AnimationFinished += OnAnimationFinished;
+		_sprite.FrameChanged      += OnSpriteFrameChanged;
 
-		// IMPORTANTE: guarda el origen DESPUÉS de que el nodo esté colocado en la escena.
-		// CallDeferred garantiza que GlobalPosition ya tiene el valor final del editor.
+		// Busca la referencia al jugador por grupo, para la detección por distancia.
+		InitPlayerReference();
+
+		// IMPORTANTE: guarda el origen DESPUÉS de que el nodo esté colocado en
+		// la escena. CallDeferred garantiza que GlobalPosition ya tiene el
+		// valor final del editor.
 		CallDeferred(MethodName.InitPatrolOrigin);
 
 		// Conecta señales
-		_health.Died               += OnDied;
-		_health.HealthChanged      += OnHealthChanged;
+		_health.Died          += OnDied;
+		_health.HealthChanged += OnHealthChanged;
 		if (_hurtbox != null)
-			_hurtbox.HitReceived   += OnHitReceived;
-		_posture.PostureBroken     += OnPostureBroken;
-		_posture.PostureRestored   += OnPostureRestored;
-		_detectionZone.BodyEntered += OnDetectionEntered;
-		_detectionZone.BodyExited  += OnDetectionExited;
-		_attackZone.BodyEntered    += OnAttackZoneEntered;
-		_attackZone.BodyExited     += OnAttackZoneExited;
+			_hurtbox.HitReceived += OnHitReceived;
+		_posture.PostureBroken   += OnPostureBroken;
+		_posture.PostureRestored += OnPostureRestored;
 
 		// Barra de vida flotante
 		_healthBar = new ProgressBar();
@@ -136,18 +135,46 @@ public partial class EnemyAI : CharacterBody2D
 
 		// Empieza quieto — el delay evita que salga corriendo al primer frame
 		_startDelayTimer = StartDelay;
+		_startReady       = false;
 		_sprite.Play("Idle");
 
+		// El tamaño en pantalla se calcula DESPUÉS de aplicar Stats, porque
+		// depende de Stats.TargetHeightPixels.
+		ComputeAnimationScales();
+
 		// Aplica el flip inicial de sprite y zonas según _facingDir de arranque
+		_facingMirror.Apply(_facingDir, force: true);
 		UpdateSpriteFacing();
 	}
 
-	// Guarda la posición real del nodo como centro de patrulla — se llama diferido
-	private void InitPatrolOrigin()
+	// Copia los valores del recurso EnemyStats a los campos de esta instancia.
+	// Si no se asignó ningún Stats en el editor, se quedan los defaults
+	// exportados en cada archivo parcial (útil mientras se prueba sin recurso,
+	// pero avisa por consola para que no se te pase sin querer).
+	protected virtual void ApplyStats()
 	{
-		_patrolOriginX = GlobalPosition.X;
-		_startReady    = true;
-		ChangeState(State.Patrol);
+		if (Stats == null)
+		{
+			GD.PrintErr($"[EnemyAI] '{Name}' no tiene un EnemyStats asignado — usando valores por defecto del editor.");
+			return;
+		}
+
+		_health.MaxHealth = Stats.MaxHealth;
+		_health.ResetHealth();
+
+		PatrolSpeed  = Stats.PatrolSpeed;
+		ChaseSpeed   = Stats.ChaseSpeed;
+
+		AggroRange   = Stats.AggroRange;
+		DeaggroRange = Stats.DeaggroRange;
+		AttackRange  = Stats.AttackRange;
+
+		AttackDamage   = Stats.AttackDamage;
+		AttackCooldown = Stats.AttackCooldown;
+		KnockbackForce = Stats.KnockbackForce;
+
+		if (_attackHitbox != null)
+			_attackHitbox.Damage = AttackDamage;
 	}
 
 	// Mantiene la barra de vida centrada sobre el enemigo cada frame
@@ -157,19 +184,48 @@ public partial class EnemyAI : CharacterBody2D
 			_healthBar.Position = new Vector2(-_healthBar.Size.X / 2f, HealthBarOffsetY);
 	}
 
+	private void OnSpriteFrameChanged()
+	{
+		// Mantiene los frames de Death anclados sobre el piso (sin hundirse)
+		if (_state == State.Dead)
+		{
+			UpdateSpriteFacing("Death");
+			return;
+		}
+
+		// Sincroniza el hitbox de ataque al milisegundo exacto del cambio de frame
+		if (_state == State.Attack)
+			UpdateAttackHitboxWindow();
+	}
+
+	protected void StartDeathFadeAndFree()
+	{
+		if (_deathFadeStarted) return;
+		_deathFadeStarted = true;
+		float fadeTime = this is EnemyBoss ? 0.65f : 0.25f;
+		var tw = CreateTween();
+		tw.TweenProperty(this, "modulate:a", 0f, fadeTime);
+		tw.TweenCallback(Callable.From(QueueFree));
+	}
+
 	// Se dispara cuando la animación sin loop termina
 	private void OnAnimationFinished()
 	{
 		if (_state == State.Attack)
 			_attackFinished = true;
 
-		// Cuando la animación de muerte termina, el enemigo queda congelado en el último frame
-		// No hace nada más — el nodo puede borrarse desde el exterior si se desea
+		// Al terminar la animación de muerte, desvanece y elimina el nodo para
+		// que no queden píxeles sueltos ni colisiones residuales en el nivel.
+		if (_state == State.Dead)
+			StartDeathFadeAndFree();
 	}
 
 	// Actualiza la barra de vida cuando el enemigo recibe daño
 	private void OnHealthChanged(float current, float max)
 	{
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] HealthChanged: {current}/{max}");
+
 		if (_healthBar != null)
 		{
 			_healthBar.MaxValue = max;
@@ -179,21 +235,40 @@ public partial class EnemyAI : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
-		// Muerto — no hace nada, sin física, sin movimiento
-		if (_state == State.Dead) return;
+		// Muerto — no hace nada, sin física, sin movimiento (con failsafe para garantizar eliminación)
+		if (_state == State.Dead)
+		{
+			if (!_deathFadeStarted)
+			{
+				_deathFailsafeTimer -= (float)delta;
+				if (_deathFailsafeTimer <= 0f)
+					StartDeathFadeAndFree();
+			}
+			return;
+		}
 
 		float dt = (float)delta;
 
-		// Delay inicial: el enemigo espera quieto antes de empezar a patrullar
+		// Delay inicial: el enemigo espera quieto antes de empezar a patrullar.
+		// BUGFIX: antes este timer bajaba pero nunca ponía _startReady en true,
+		// así que el enemigo se quedaba congelado para siempre. Ahora sí se
+		// habilita cuando el timer llega a cero.
 		if (!_startReady)
 		{
 			_startDelayTimer -= dt;
+			if (_startDelayTimer <= 0f)
+				_startReady = true;
+
 			ApplyGravity(dt);
 			MoveAndSlide();
 			return;
 		}
 
 		if (_attackCdTimer > 0f) _attackCdTimer -= dt;
+		if (_facingFlipCd  > 0f) _facingFlipCd  -= dt;
+
+		// Actualiza _playerInSight / _playerInRange según distancia real al jugador
+		UpdateDetection();
 
 		switch (_state)
 		{
@@ -202,283 +277,98 @@ public partial class EnemyAI : CharacterBody2D
 			case State.Chase:     StateChase(dt);     break;
 			case State.PreAttack: StatePreAttack(dt); break;
 			case State.Attack:    StateAttack(dt);    break;
+			case State.Evade:     StateEvade(dt);     break;
 			case State.Hurt:      StateHurt(dt);      break;
 			case State.Stunned:   StateStunned(dt);   break;
 		}
 
 		ApplyGravity(dt);
+		ApplyBodySpacingAndContactDamage(dt);
 		MoveAndSlide();
+
+		// Si está en Patrol/Chase pero quieto (ej. esperando cooldown de ataque),
+		// cambia automáticamente entre Idle y Running para no caminar en el sitio.
+		if (_state == State.Chase || _state == State.Patrol)
+			UpdateAnimation();
 	}
 
-	// Mueve al enemigo de un extremo al otro dentro del rango de patrulla
-	private void StatePatrol(float dt)
+	// Cambia el estado con limpieza determinística al salir y entrar (evita timers residuales
+	// como _attackTimer sucio que cortaban/reiniciaban el siguiente ataque del Boss o enemigos).
+	protected void ChangeState(State next)
 	{
-		// Si detecta al jugador, abandona la patrulla inmediatamente
-		if (_playerInSight) { ChangeState(State.Chase); return; }
-
-		float leftLimit  = _patrolOriginX - PatrolRange;
-		float rightLimit = _patrolOriginX + PatrolRange;
-		float targetX    = _patrolDir > 0 ? rightLimit : leftLimit;
-		float distX      = targetX - GlobalPosition.X;
-
-		if (Mathf.Abs(distX) < 8f)
-		{
-			// Llegó al extremo — espera antes de dar la vuelta
-			Velocity   = new Vector2(0f, Velocity.Y);
-			_idleTimer = IdleWaitTime;
-			ChangeState(State.Idle);
-		}
-		else
-		{
-			_facingDir = distX > 0 ? 1 : -1;
-			Velocity   = new Vector2(_facingDir * PatrolSpeed, Velocity.Y);
-			UpdateSpriteFacing();
-		}
-	}
-
-	// Pausa en el extremo de la patrulla antes de invertir dirección
-	private void StateIdle(float dt)
-	{
-		Velocity    = new Vector2(0f, Velocity.Y);
-		_idleTimer -= dt;
-
-		// Si ve al jugador durante la pausa, lo persigue de inmediato
-		if (_playerInSight) { ChangeState(State.Chase); return; }
-
-		if (_idleTimer <= 0f)
-		{
-			_patrolDir = -_patrolDir;
-			ChangeState(State.Patrol);
-		}
-	}
-
-	// Persigue al jugador — si ya está en rango, se frena y ataca
-	private void StateChase(float dt)
-	{
-		// Perdió de vista al jugador — vuelve a patrullar
-		if (_player == null || !_playerInSight) { ChangeState(State.Patrol); return; }
-
-		// En rango de ataque — se frena, se orienta y ataca
-		if (_playerInRange)
-		{
-			Velocity = new Vector2(0f, Velocity.Y);
-			// Se orienta hacia el jugador aunque esté quieto
-			float dirX = _player.GlobalPosition.X - GlobalPosition.X;
-			_facingDir = dirX > 0 ? 1 : -1;
-			UpdateSpriteFacing();
-
-			// Ataca si el cooldown lo permite
-			if (_attackCdTimer <= 0f)
-				ChangeState(State.PreAttack);
-
-			return;
-		}
-
-		// Fuera de rango — corre hacia el jugador
-		float chaseDir = _player.GlobalPosition.X - GlobalPosition.X;
-		_facingDir = chaseDir > 0 ? 1 : -1;
-		Velocity   = new Vector2(_facingDir * ChaseSpeed, Velocity.Y);
-		UpdateSpriteFacing();
-	}
-
-	// Pausa muy breve antes de atacar para telegrafiar el golpe
-	private void StatePreAttack(float dt)
-	{
-		Velocity         = new Vector2(0f, Velocity.Y);
-		_preAttackTimer += dt;
-
-		// Sigue orientándose al jugador durante la telegrafía
-		if (_player != null)
-		{
-			float dirX = _player.GlobalPosition.X - GlobalPosition.X;
-			_facingDir = dirX > 0 ? 1 : -1;
-			UpdateSpriteFacing();
-		}
-
-		if (_preAttackTimer >= PreAttackDuration)
-		{
-			_preAttackTimer = 0f;
-			ChangeState(State.Attack);
-		}
-	}
-
-	// Activa el hitbox durante la ventana de golpe y espera que termine la animación
-	private void StateAttack(float dt)
-	{
-		Velocity      = new Vector2(0f, Velocity.Y);
-		_attackTimer += dt;
-
-		if (_attackTimer >= AttackHitStart && _attackTimer < AttackHitEnd)
-			_attackHitbox?.Activate();
-		if (_attackTimer >= AttackHitEnd)
-			_attackHitbox?.Deactivate();
-
-		// Termina cuando la animación avisa o el timer vence
-		if (_attackFinished || _attackTimer >= AttackDuration)
-		{
-			_attackTimer    = 0f;
-			_attackFinished = false;
-			_attackCdTimer  = AttackCooldown;
-			_attackHitbox?.Deactivate();
-
-			// Obsesión: si el jugador sigue en rango vuelve a Chase para reagrupar
-			// Chase se encargará de atacar de nuevo cuando el cooldown termine
-			if (_playerInSight)
-				ChangeState(State.Chase);
-			else
-				ChangeState(State.Patrol);
-		}
-	}
-
-	// Aplica knockback hacia atrás y espera antes de volver a actuar
-	private void StateHurt(float dt)
-	{
-		Velocity    = new Vector2(Mathf.MoveToward(Velocity.X, 0f, KnockbackForce * dt * 5f), Velocity.Y);
-		_hurtTimer += dt;
-
-		if (_hurtTimer >= HurtDuration)
-		{
-			_hurtTimer = 0f;
-			ChangeState(_playerInSight ? State.Chase : State.Patrol);
-		}
-	}
-
-	// El enemigo queda paralizado hasta que PostureSystem restaure la postura
-	private void StateStunned(float dt)
-	{
-		Velocity = new Vector2(0f, Velocity.Y);
-	}
-
-	// Recibe un golpe, aplica knockback y cambia al estado de daño
-	private void OnHitReceived(float damage, Vector2 hitPos)
-	{
-		if (_state == State.Dead || _state == State.Stunned) return;
-		float knockDir = GlobalPosition.X < hitPos.X ? -1f : 1f;
-		Velocity       = new Vector2(knockDir * KnockbackForce, -60f);
-		_hurtTimer     = 0f;
-		_attackHitbox?.Deactivate();
-		ChangeState(State.Hurt);
-	}
-
-	// El enemigo muere — se congela completamente y reproduce la animación de muerte
-	private void OnDied()
-	{
-		_attackHitbox?.Deactivate();
-
-		// Detiene todo movimiento inmediatamente
-		Velocity = Vector2.Zero;
-
-		// Desactiva colisiones para que no bloquee al jugador
-		SetDeferred(CharacterBody2D.PropertyName.CollisionMask, 0u);
-		SetDeferred(CharacterBody2D.PropertyName.CollisionLayer, 0u);
-
-		// Oculta la barra de vida
-		if (_healthBar != null) _healthBar.Visible = false;
-
-		ChangeState(State.Dead);
-	}
-
-	// La postura se rompe, el enemigo queda stunneado
-	private void OnPostureBroken()
-	{
-		_attackHitbox?.Deactivate();
-		ChangeState(State.Stunned);
-	}
-
-	// La postura se restaura, el enemigo vuelve a actuar agresivamente
-	private void OnPostureRestored()
-	{
-		if (_state == State.Stunned)
-			ChangeState(_playerInSight ? State.Chase : State.Patrol);
-	}
-
-	// El jugador entra en el campo de visión
-	private void OnDetectionEntered(Node2D body)
-	{
-		if (body.IsInGroup("player")) { _player = body; _playerInSight = true; }
-	}
-
-	// El jugador sale del campo de visión
-	private void OnDetectionExited(Node2D body)
-	{
-		if (body.IsInGroup("player")) _playerInSight = false;
-	}
-
-	// El jugador entra en rango de ataque
-	private void OnAttackZoneEntered(Node2D body)
-	{
-		if (body.IsInGroup("player")) _playerInRange = true;
-	}
-
-	// El jugador sale del rango de ataque
-	private void OnAttackZoneExited(Node2D body)
-	{
-		if (body.IsInGroup("player")) _playerInRange = false;
-	}
-
-	// Cambia el estado y resetea el flag de animación terminada
-	private void ChangeState(State next)
-	{
+		// State.Dead es estrictamente terminal: ningún evento puede revivir a un enemigo muerto.
+		if (_state == State.Dead) return;
 		if (_state == next) return;
-		if (next != State.Attack) _attackFinished = false;
+
+		State prev = _state;
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] Estado: {prev} -> {next}");
+
+		OnExitState(prev);
 		_state = next;
+		OnEnterState(next);
 		UpdateAnimation();
+
+		// Garantiza que las animaciones one-shot siempre arranquen en el frame 0 exacto
+		if (next == State.Attack)
+			RestartAnimationFromZero("Attack");
+		else if (next == State.Hurt || next == State.Stunned)
+			RestartAnimationFromZero("Hurt");
+		else if (next == State.Dead)
+			RestartAnimationFromZero("Death");
 	}
 
-	// Reproduce la animación correspondiente al estado actual
-	private void UpdateAnimation()
+	protected virtual void OnExitState(State prev)
 	{
-		if (_sprite == null) return;
-
-		string anim = _state switch
+		switch (prev)
 		{
-			State.Attack                => "Attack",
-			State.Patrol or State.Chase => "Running",
-			State.Dead                  => "Death",   // animación de muerte sin loop
-			_                           => "Idle"
-		};
-
-		if (_sprite.Animation != anim)
-			_sprite.Play(anim);
-	}
-
-	// Voltea el sprite Y las zonas de detección/ataque para que sigan la dirección.
-	// BUG ORIGINAL: solo se volteaba el sprite (FlipH). DetectionZone y AttackZone
-	// se quedaban con su posición local fija (mirando siempre hacia la derecha),
-	// así que al perseguir hacia la izquierda el AttackZone quedaba detrás del
-	// enemigo, nunca detectaba al jugador, y el enemigo seguía corriendo derecho
-	// contra el CharacterBody2D del jugador — chocando como si fuera una pared
-	// invisible hasta que el jugador lo tocaba.
-	private void UpdateSpriteFacing()
-	{
-		if (_sprite == null) return;
-		_sprite.FlipH  = _facingDir < 0;
-		_sprite.Offset = new Vector2(_facingDir < 0 ? -15f : -1f, 0f);
-
-		if (_detectionZone != null)
-			_detectionZone.Position = new Vector2(
-				_detectionZoneBaseLocalPos.X * _facingDir,
-				_detectionZoneBaseLocalPos.Y);
-
-		if (_attackZone != null)
-			_attackZone.Position = new Vector2(
-				_attackZoneBaseLocalPos.X * _facingDir,
-				_attackZoneBaseLocalPos.Y);
-	}
-
-	private void ApplyGravity(float dt)
-	{
-		if (!IsOnFloor())
-		{
-			float newVY = Velocity.Y + Gravity * dt;
-			Velocity = new Vector2(Velocity.X, Mathf.Min(newVY, MaxFallSpeed));
-		}
-		else if (Velocity.Y > 0f)
-		{
-			Velocity = new Vector2(Velocity.X, 0f);
+			case State.Attack:
+				_attackHitbox?.Deactivate();
+				_attackTimer    = 0f;
+				_attackFinished = false;
+				break;
+			case State.PreAttack:
+				_preAttackTimer = 0f;
+				break;
+			case State.Stunned:
+				if (_sprite != null) _sprite.Modulate = BaseSpriteTint;
+				break;
 		}
 	}
+
+	protected virtual void OnEnterState(State next)
+	{
+		switch (next)
+		{
+			case State.Attack:
+				_attackTimer    = 0f;
+				_attackFinished = false;
+				_attackHitbox?.Deactivate();
+				break;
+			case State.PreAttack:
+				_preAttackTimer = 0f;
+				break;
+		}
+	}
+
+	// Hook virtual para subclases con esquiva activa (ej. EnemyFlying)
+	protected virtual void StateEvade(float dt)
+	{
+		ChangeState(_playerInSight ? State.Chase : State.Patrol);
+	}
+
+	// Hook virtual para que subclases con movimiento 2D (voladores) evalúen velocidad en X e Y
+	protected virtual bool IsMovingForAnimation() => Mathf.Abs(Velocity.X) > 5f;
+
+	// Tinte base del sprite (override en EnemyBoss fase 2, etc.)
+	protected virtual Color BaseSpriteTint => Colors.White;
 
 	public HealthSystem  Health  => _health;
 	public PostureSystem Posture => _posture;
+
+	protected string GetPersistentId()
+	{
+		string scenePath = SceneTransition.GetLevelScenePath(this);
+		return $"{scenePath}::{Name}";
+	}
 }

@@ -114,6 +114,18 @@ public partial class PostureSystem : Node
 	}
 
 	/// <summary>
+	/// Reduce la postura acumulada como recompensa (ej. al lograr un parry perfecto).
+	/// </summary>
+	public void RecoverPosture(float amount)
+	{
+		if (amount <= 0f || _currentPosture <= 0f) return;
+		_currentPosture = Mathf.Max(0f, _currentPosture - amount);
+		if (_isBroken && _currentPosture <= 0f && _stunTimer <= 0f)
+			_isBroken = false;
+		EmitSignal(SignalName.PostureChanged, _currentPosture, MaxPosture);
+	}
+
+	/// <summary>
 	/// Reset posture to 0 (full regen, e.g. between encounters).
 	/// </summary>
 	public void ResetPosture()

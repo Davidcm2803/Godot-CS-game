@@ -2,78 +2,87 @@ using Godot;
 
 /// <summary>
 /// Hurtbox.cs
-/// Attach to an Area2D that can receive damage.
-/// It delegates to HealthSystem and PostureSystem on the parent.
-/// It is always Monitorable (enemies/player can hit it).
+/// Va en un Area2D que puede recibir daño. Delega en HealthSystem y
+/// PostureSystem del padre (el personaje).
+///
+/// CAPAS: el hurtbox solo necesita estar en su layer (no monitorea nada):
+///   Hurtbox del jugador : layer 4 (PlayerHurtbox)  mask 0
+///   Hurtbox del enemigo : layer 5 (EnemyHurtbox)   mask 0
 /// </summary>
 public partial class Hurtbox : Area2D
 {
-	// ─── Signals ───────────────────────────────────────────────────────────
-	/// Emitted when a hit is received. Useful for VFX/sound.
 	[Signal] public delegate void HitReceivedEventHandler(float damage, Vector2 hitPosition);
 
-	// ─── Exported Properties ───────────────────────────────────────────────
-	/// Must match the parent entity: "player" or "enemy".
-	[Export] public string OwnerTag { get; set; } = "player";
+	/// Debe coincidir con el dueño: "player" o "enemy".
+	[Export] public string OwnerTag  { get; set; } = "player";
+	[Export] public bool   DebugLogs { get; set; } = false;
 
-	// ─── Cached References ─────────────────────────────────────────────────
+	/// <summary>
+	/// Hook opcional: si devuelve true el golpe se cancela (ej. el jugador
+	/// esta en la ventana de parry). Recibe el Hitbox atacante (null si el
+	/// golpe viene de un proyectil u otra fuente).
+	/// </summary>
+	public System.Func<Hitbox, bool> HitInterceptor { get; set; }
+
 	private HealthSystem  _health;
 	private PostureSystem _posture;
 
-	// ─── Invincibility Frame State ─────────────────────────────────────────
-	private bool  _isInvincible    = false;
 	private float _invincibleTimer = 0f;
 
-	// ─── Godot Lifecycle ───────────────────────────────────────────────────
+	public bool IsInvincible => _invincibleTimer > 0f;
+
 	public override void _Ready()
 	{
-		// Hurtbox is always monitorable but does NOT monitor itself.
 		Monitoring  = false;
 		Monitorable = true;
 
-		// Walk up to find HealthSystem and PostureSystem siblings/parent.
 		_health  = GetParent().GetNodeOrNull<HealthSystem>("HealthSystem");
 		_posture = GetParent().GetNodeOrNull<PostureSystem>("PostureSystem");
 
-		if (_health  == null) GD.PrintErr($"[Hurtbox] No HealthSystem found on {GetParent().Name}");
-		if (_posture == null) GD.PrintErr($"[Hurtbox] No PostureSystem found on {GetParent().Name}");
+		if (_health  == null) GD.PrintErr($"[Hurtbox] No hay HealthSystem en {GetParent().Name}");
+		if (_posture == null) GD.PrintErr($"[Hurtbox] No hay PostureSystem en {GetParent().Name}");
 	}
 
-	public override void _Process(double delta)
+	public override void _PhysicsProcess(double delta)
 	{
-		if (_isInvincible)
-		{
+		if (_invincibleTimer > 0f)
 			_invincibleTimer -= (float)delta;
-			if (_invincibleTimer <= 0f)
-			{
-				_isInvincible = false;
-			}
-		}
 	}
 
-	// ─── Public API ────────────────────────────────────────────────────────
-
-	/// <summary>
-	/// Called by Hitbox when an attack lands.
-	/// </summary>
-	public void ReceiveHit(float damage, float postureDamage, Vector2 hitPosition)
+	/// <summary>Lo llama el Hitbox (o un proyectil) cuando el golpe conecta. Devuelve true si el golpe entró.</summary>
+	public bool ReceiveHit(float damage, float postureDamage, Vector2 hitPosition, Hitbox source = null)
 	{
-		if (_isInvincible) return;
+		if (_health != null && _health.IsDead)
+			return false;
+
+		if (IsInvincible)
+		{
+			if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] ignorado: invencible");
+			return false;
+		}
+
+		if (HitInterceptor != null && HitInterceptor(source))
+		{
+			if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] golpe interceptado (parry)");
+			return false;
+		}
 
 		_health?.TakeDamage(damage);
-		_posture?.AddPostureDamage(postureDamage);
+		if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] daño aplicado: {damage}");
 
+		// Si el golpe fue letal, OnDied ya tomó el control: NO aplicar postura ni HitReceived
+		// (evita que PostureBroken saque al enemigo de State.Dead y lo "reviva" sin barra ni hurtbox).
+		if (_health != null && _health.IsDead)
+			return true;
+
+		_posture?.AddPostureDamage(postureDamage);
 		EmitSignal(SignalName.HitReceived, damage, hitPosition);
+		return true;
 	}
 
-	/// <summary>
-	/// Grant i-frames for dodge / certain animations.
-	/// </summary>
+	/// <summary>Da i-frames (dash, despues de un parry, etc).</summary>
 	public void SetInvincible(float duration)
 	{
-		_isInvincible    = true;
-		_invincibleTimer = duration;
+		_invincibleTimer = Mathf.Max(_invincibleTimer, duration);
 	}
-
-	public bool IsInvincible => _isInvincible;
 }

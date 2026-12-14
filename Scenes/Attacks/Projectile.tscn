@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://fxfi06u2p2a5" path="res://Resources/Characters/Onda.png" id="2_4kjps"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fep23"]
-size = Vector2(179, 134)
+size = Vector2(96, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_300tj"]
 atlas = ExtResource("2_4kjps")
@@ -86,22 +86,24 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2bkci")
 }],
-"loop": true,
+"loop": 1,
 "name": &"Fly",
 "speed": 15.0
 }]
 
 [node name="Projectile" type="Area2D" unique_id=1384728738]
-z_index = 1
+z_index = 5
 z_as_relative = false
+collision_layer = 32
+collision_mask = 17
 script = ExtResource("1_jxbab")
+MaxDistance = 340.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=844619642 groups=["player"]]
-position = Vector2(706.5, 407)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=844619642]
+position = Vector2(0, 0)
 shape = SubResource("RectangleShape2D_fep23")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=793662553]
-position = Vector2(705, 402)
 scale = Vector2(1.2578125, 1)
 sprite_frames = SubResource("SpriteFrames_yxsnk")
 animation = &"Fly"

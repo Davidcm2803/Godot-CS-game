@@ -1,101 +1,213 @@
 [gd_scene format=3 uid="uid://cpgodd8nodat0"]
 
 [ext_resource type="Script" uid="uid://7bxmwl8cg2k0" path="res://Scripts/UI/HUD.cs" id="1_omqfp"]
+[ext_resource type="Texture2D" uid="uid://c02alc2wfrqvj" path="res://Resources/Ui/Healthbar.png" id="2_qc5w2"]
+[ext_resource type="Script" uid="uid://dskwixtxi6r78" path="res://Scripts/Systems/HealthBar.cs" id="3_xaom8"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PauseMenu.tscn" id="4_pause"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/Potions/potion_red.png" id="5_potion"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/Bars/bar_under.png" id="6_bar_under"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/Bars/bar_over.png" id="7_bar_over"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/Bars/posture_bar_fill.png" id="8_posture_fill"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/Bars/boss_bar_fill.png" id="9_boss_fill"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DeathMenu.tscn" id="10_death"]
+[ext_resource type="Script" path="res://Scripts/UI/Minimap.cs" id="11_minimap"]
 
 [node name="Hud" type="Control" unique_id=1865084948]
-layout_direction = 2
 layout_mode = 3
-anchor_right = 0.15900001
-anchor_bottom = 0.19000001
-offset_right = -183.16801
-offset_bottom = -123.12001
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_omqfp")
 
 [node name="PlayerHealth" type="Control" parent="." unique_id=1642610604]
+layout_mode = 1
 anchors_preset = 0
-offset_left = 97.0
-offset_top = 114.0
-offset_right = 306.0
-offset_bottom = 149.0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 200.0
+offset_bottom = 86.0
+mouse_filter = 2
 
-[node name="Label" type="Label" parent="PlayerHealth" unique_id=376339962]
-layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.25800002
-offset_left = 108.0
-offset_top = -82.0
-offset_right = 105.077995
-offset_bottom = -59.0
-text = "HP"
-
-[node name="health_bar" type="ProgressBar" parent="PlayerHealth" unique_id=1644794713]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = -0.65300006
-anchor_top = 4.927
-anchor_right = -0.65300006
-anchor_bottom = 4.927
-offset_left = 241.477
-offset_top = -229.445
-offset_right = 572.477
-offset_bottom = -202.445
-theme_override_colors/font_color = Color(0.50064, 0.96, 0.00959999, 1)
-theme_override_colors/font_outline_color = Color(0.88, 0.88, 0.88, 1)
+[node name="health_bar" type="Sprite2D" parent="PlayerHealth" unique_id=534312462]
+position = Vector2(84, 34)
+scale = Vector2(4.764286, 4.549999)
+texture = ExtResource("2_qc5w2")
+hframes = 7
+script = ExtResource("3_xaom8")
 
 [node name="PlayerPosture" type="Control" parent="." unique_id=295381970]
+layout_mode = 1
 anchors_preset = 0
-offset_left = 297.0
-offset_top = 35.0
-offset_right = 337.0
-offset_bottom = 75.0
+offset_left = 20.0
+offset_top = 88.0
+offset_right = 340.0
+offset_bottom = 148.0
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="PlayerPosture" unique_id=931614175]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 9.002001
-anchor_top = 1.8880001
-anchor_right = 9.002001
-anchor_bottom = 1.8880001
-offset_left = -452.08002
-offset_top = -6.5200043
-offset_right = -365.08002
-offset_bottom = 16.479996
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 23.0
 text = "POSTURE"
 
-[node name="posture_bar" type="ProgressBar" parent="PlayerPosture" unique_id=2081656694]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 7.26
-anchor_top = 1.307
-anchor_right = 7.26
-anchor_bottom = 1.307
-offset_left = -387.40002
-offset_top = 41.719997
-offset_right = -52.400024
-offset_bottom = 68.72
+[node name="posture_bar" type="TextureProgressBar" parent="PlayerPosture" unique_id=2081656694]
+layout_mode = 0
+offset_top = 26.0
+offset_right = 280.0
+offset_bottom = 44.0
+nine_patch_stretch = true
+stretch_margin_left = 8
+stretch_margin_top = 3
+stretch_margin_right = 8
+stretch_margin_bottom = 3
+texture_under = ExtResource("6_bar_under")
+texture_over = ExtResource("7_bar_over")
+texture_progress = ExtResource("8_posture_fill")
 
 [node name="ParryIndicator" type="Control" parent="." unique_id=738119745]
-anchors_preset = 0
-offset_left = 249.0
-offset_top = 71.0
-offset_right = 289.0
-offset_bottom = 111.0
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 110.0
+offset_right = 100.0
+offset_bottom = 140.0
+grow_horizontal = 2
+mouse_filter = 2
 
 [node name="Label" type="Label" parent="ParryIndicator" unique_id=2025734759]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 16.142
-anchor_top = -4.4480004
-anchor_right = 16.142
-anchor_bottom = -4.4480004
-offset_left = -270.68
-offset_top = 304.92
-offset_right = -158.68
-offset_bottom = 327.92
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="StunIndicator" type="Label" parent="." unique_id=291947510]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 146.0
+offset_right = 140.0
+offset_bottom = 176.0
+grow_horizontal = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PotionSlot" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 204.0
+offset_top = 24.0
+offset_right = 310.0
+offset_bottom = 74.0
+mouse_filter = 2
+
+[node name="Icon" type="Sprite2D" parent="PotionSlot"]
+position = Vector2(22, 24)
+scale = Vector2(3, 3)
+texture = ExtResource("5_potion")
+
+[node name="CountLabel" type="Label" parent="PotionSlot"]
 layout_mode = 0
-offset_left = 110.0
-offset_top = 204.0
-offset_right = 231.0
-offset_bottom = 244.0
+offset_left = 44.0
+offset_top = 12.0
+offset_right = 110.0
+offset_bottom = 38.0
+theme_override_colors/font_color = Color(0.98, 0.92, 0.92, 1)
+theme_override_font_sizes/font_size = 16
+text = "x1 [F]"
+
+[node name="BossBar" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 16.0
+offset_right = 260.0
+offset_bottom = 74.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="BossName" type="Label" parent="BossBar"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 26.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 20
+text = "DEMON SLIME"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="TextureProgressBar" parent="BossBar"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+nine_patch_stretch = true
+stretch_margin_left = 10
+stretch_margin_top = 4
+stretch_margin_right = 10
+stretch_margin_bottom = 4
+texture_under = ExtResource("6_bar_under")
+texture_over = ExtResource("7_bar_over")
+texture_progress = ExtResource("9_boss_fill")
+
+[node name="HpLabel" type="Label" parent="BossBar"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 0.96, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "400 / 400"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+
+[node name="Minimap" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 114.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("11_minimap")
+
+[node name="ZoneLabel" type="Label" parent="Minimap"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 18.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.74, 1)
+theme_override_font_sizes/font_size = 11
+text = "ZONA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeathMenu" parent="." instance=ExtResource("10_death")]
