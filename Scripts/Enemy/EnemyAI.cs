@@ -46,7 +46,7 @@ public partial class EnemyAI : CharacterBody2D
 	protected PostureSystem    _posture;
 	protected Hitbox           _attackHitbox;
 	protected Hurtbox          _hurtbox;
-	private   ProgressBar      _healthBar; // solo se usa acá adentro, no hace falta exponerla
+	protected ProgressBar      _healthBar;
 
 	protected Vector2 _baseSpriteScale;
 	protected readonly FacingMirror _facingMirror = new();
@@ -172,9 +172,15 @@ public partial class EnemyAI : CharacterBody2D
 		if (_state == State.Attack)
 			_attackFinished = true;
 
-		// Cuando la animación de muerte termina, el enemigo queda congelado
-		// en el último frame. Si querés que el nodo desaparezca (loot, fade
-		// out, etc.) hacelo desde afuera escuchando HealthSystem.Died.
+		// Al terminar la animación de muerte, desvanece y elimina el nodo para
+		// que no queden píxeles sueltos ni colisiones residuales en el nivel.
+		if (_state == State.Dead)
+		{
+			float fadeTime = this is EnemyBoss ? 0.65f : 0.25f;
+			var tw = CreateTween();
+			tw.TweenProperty(this, "modulate:a", 0f, fadeTime);
+			tw.TweenCallback(Callable.From(QueueFree));
+		}
 	}
 
 	// Actualiza la barra de vida cuando el enemigo recibe daño

@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://fxfi06u2p2a5" path="res://Resources/Characters/Onda.png" id="2_4kjps"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fep23"]
-size = Vector2(110, 70)
+size = Vector2(96, 44)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_300tj"]
 atlas = ExtResource("2_4kjps")
@@ -92,7 +92,7 @@ animations = [{
 }]
 
 [node name="Projectile" type="Area2D" unique_id=1384728738]
-z_index = 1
+z_index = 5
 z_as_relative = false
 collision_layer = 32
 collision_mask = 17

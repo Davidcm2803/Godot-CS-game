@@ -29,6 +29,8 @@ using Godot;
 public partial class EnemyAI
 {
 	[ExportGroup("Ajuste fino de animación")]
+	// True si el sprite sheet viene dibujado mirando a la IZQUIERDA (ej. Demon Slime)
+	[Export] public bool SpriteFacesLeftByDefault { get; set; } = false;
 	// Altura objetivo en píxeles cuando el enemigo no tiene un EnemyStats asignado
 	// (el jugador mide ~77px en Idle, así que 80px los deja parejos).
 	[Export] public float DefaultTargetHeightPixels { get; set; } = 80f;
@@ -90,7 +92,8 @@ public partial class EnemyAI
 
 		currentAnim ??= _sprite.Animation;
 
-		_sprite.FlipH    = _facingDir < 0;
+		bool flipH = SpriteFacesLeftByDefault ? (_facingDir > 0) : (_facingDir < 0);
+		_sprite.FlipH    = flipH;
 		_sprite.Centered = false; // necesario para poder anclar por los pies
 
 		// Centra los pies del sprite en X = 0 (coincide con el CollisionShape2D
@@ -99,7 +102,7 @@ public partial class EnemyAI
 		if (_animFeetCenterX.TryGetValue(currentAnim, out float centerX) &&
 			_animFrameWidth.TryGetValue(currentAnim, out int frameW))
 		{
-			offsetX = _facingDir < 0 ? -(frameW - 1 - centerX) : -centerX;
+			offsetX = flipH ? -(frameW - 1 - centerX) : -centerX;
 		}
 
 		float offsetY = GroundOffsetPixels;

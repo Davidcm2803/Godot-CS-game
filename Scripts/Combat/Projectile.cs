@@ -63,7 +63,8 @@ public partial class Projectile : Area2D
 	private void OnBodyEntered(Node2D body)
 	{
 		if (_dead) return;
-		if (body.IsInGroup(OwnerTag)) return; // por si alguien cambia la mascara
+		if (body.IsInGroup(OwnerTag)) return; // ignora al dueño
+		if (body.IsInGroup("platform")) return; // la onda atraviesa plataformas saltables
 		Destroy();
 	}
 

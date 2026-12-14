@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://slruobkd445k" path="res://Scenes/Enemy/Enemy.tscn" id="3_ctlrs"]
 [ext_resource type="PackedScene" uid="uid://cpgodd8nodat0" path="res://Scenes/UI/HUD.tscn" id="4_lrab5"]
 [ext_resource type="Script" uid="uid://dek11lrt3a12m" path="res://Scripts/Level/LevelExit.cs" id="5_lbqse"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/EnemyBat.tscn" id="6_bat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fn8j5"]
 size = Vector2(1142, 60)
@@ -76,6 +77,10 @@ position = Vector2(-300, 297)
 [node name="Enemy" parent="." unique_id=1382487889 instance=ExtResource("3_ctlrs")]
 position = Vector2(5, 297)
 
+[node name="Bat1" parent="." instance=ExtResource("6_bat")]
+position = Vector2(210, 120)
+PatrolRange = 130.0
+
 [node name="UI" type="CanvasLayer" parent="." unique_id=669090948]
 layer = 10
 
@@ -94,7 +99,7 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("5_lbqse")
-TargetScenePath = "res://Scenes/Level/DemoLevel.tscn"
+TargetScenePath = "res://Scenes/Level/Level4_MountainDusk.tscn"
 TargetSpawnPoint = "SpawnRight"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1903738604]
@@ -104,3 +109,19 @@ debug_color = Color(0.933397, 0.09598907, 0.59120697, 0.41960785)
 
 [node name="SpawnLeft" type="Marker2D" parent="." unique_id=1204155557]
 position = Vector2(-525, 297)
+
+[node name="SpawnRight" type="Marker2D" parent="."]
+position = Vector2(460, 297)
+
+[node name="ExitRight" type="Area2D" parent="."]
+position = Vector2(545, 160)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("5_lbqse")
+TargetScenePath = "res://Scenes/Level/Level7_BossArena.tscn"
+TargetSpawnPoint = "SpawnLeft"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight"]
+shape = SubResource("RectangleShape2D_lfkbx")
+

@@ -119,8 +119,15 @@ public partial class EnemyAI
 			return;
 		}
 
-		// Fuera de rango — corre hacia el jugador a velocidad completa desde el primer frame
+		// Fuera de rango — corre hacia el jugador a velocidad completa desde el primer frame.
+		// Zona muerta horizontal: si el jugador está justo encima (ej. en una plataforma),
+		// se detiene en vez de girar izq/der 60 veces por segundo ("efecto espejo").
 		float chaseDir = _player.GlobalPosition.X - GlobalPosition.X;
+		if (Mathf.Abs(chaseDir) < 16f)
+		{
+			Velocity = new Vector2(0f, Velocity.Y);
+			return;
+		}
 		_facingDir = chaseDir > 0 ? 1 : -1;
 
 		// Bonus de velocidad cuanto más cerca está — cierre de distancia explosivo,

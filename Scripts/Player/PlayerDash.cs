@@ -1,89 +1,70 @@
 using Godot;
 
 /// <summary>
-/// Parte parcial de PlayerController: dash. Recorre siempre la misma
-/// distancia sin importar el framerate porque la velocidad se calcula
-/// como distancia sobre duracion. Mientras dura, el jugador es intocable
-/// (iframes en el hurtbox) y se apaga la colision fisica contra la capa
-/// de enemigos, asi los atraviesa de verdad en vez de chocar como pared.
+/// Parte parcial de PlayerController: dash ágil estilo indie.
+/// Cubre DashDistance en 0.24s acelerando la animación de rayo, atraviesa enemigos
+/// con i-frames pero frena limpiamente contra paredes y suelo sólido.
 /// </summary>
 public partial class PlayerController
 {
-	// DASH desplazamiento largo el jugador queda intocable y traspasa enemigos
-	// se activa con L o accion "dash" hay que crearla en el Input Map
 	[ExportGroup("Dash")]
-	[Export] public float DashDistance { get; set; } = 260f;  // px totales que recorre el dash
-	[Export] public float DashDuration { get; set; } = 0.10f; // tiempo en cubrir esa distancia
-	[Export] public float DashCooldown { get; set; } = 1.0f;  // tiempo antes de poder volver a dashear
-	[Export] public float DashSpeed    { get; set; }          // se calcula solo en BeginDash no tocar a mano
-	// numero de capa fisica que usan los enemigos (layer 3 = EnemyBody)
+	[Export] public float DashDistance { get; set; } = 240f;  // px totales que recorre el dash
+	[Export] public float DashDuration { get; set; } = 0.24f; // corto, rápido y responsivo
+	[Export] public float DashCooldown { get; set; } = 0.55f;
+	[Export] public float DashSpeed    { get; set; }
+	// Capa física de enemigos (layer 3 = EnemyBody)
 	[Export] public int DashEnemyCollisionLayer { get; set; } = 3;
 
 	private float _dashTimer;
 	private float _dashCdTimer;
 	private float _dashDirX = 1f;
-	private uint  _dashOriginalMask; // mascara de colision guardada antes de dashear para restaurarla despues
+	private uint  _dashOriginalMask;
 
-	// ESTADOS
-
-	/// <summary>
-	/// Dash largo recorre DashDistance en DashDuration a velocidad constante
-	/// ignora la gravedad mientras dura para que la distancia sea siempre la
-	/// misma sin importar si se activo en el piso o en el aire
-	/// es intocable iframes en el hurtbox mas colision fisica desactivada
-	/// contra la capa de enemigos asi atraviesa cualquier enemigo de verdad
-	/// </summary>
 	private void StateDashing(float dt)
 	{
 		Velocity    = new Vector2(_dashDirX * DashSpeed, 0f);
 		_dashTimer += dt;
 
-		if (_dashTimer >= DashDuration)
+		// Si choca contra una pared sólida, frena el dash al instante
+		if (_dashTimer >= DashDuration || IsOnWall())
 		{
-			_dashTimer = 0;
+			_dashTimer = 0f;
 			EndDash();
 			ChangeState(IsOnFloor() ? State.Idle : State.Falling);
 		}
 	}
 
-	// INICIO DE ACCIONES
-
-	/// <summary>
-	/// Dash sale en la direccion del input o hacia donde mira si no hay input
-	/// calcula la velocidad a partir de distancia sobre duracion para que el
-	/// dash siempre cubra la misma distancia sin importar el framerate
-	/// tambien apaga por un rato la colision fisica contra la capa de enemigos
-	/// para poder atravesarlos de verdad y no quedar frenado como si fueran pared
-	/// </summary>
 	private void BeginDash()
 	{
 		float dir    = GetMoveInput();
 		_dashDirX    = dir != 0 ? dir : _facingDir;
-		_dashTimer   = 0;
+		_dashTimer   = 0f;
 		_dashCdTimer = DashCooldown;
 
-		// sincroniza la duración del dash con la animación real, si existe
+		DashSpeed = DashDuration > 0f ? DashDistance / DashDuration : 1000f;
+
+		// Acelera la animación de Dash (22 frames) para que coincida exacto con DashDuration (0.24s)
 		var frames = _sprite.SpriteFrames;
-		if (frames.HasAnimation("Dash"))
+		if (frames != null && frames.HasAnimation("Dash"))
 		{
-			float fps      = (float)frames.GetAnimationSpeed("Dash");
-			int   frameCnt = frames.GetFrameCount("Dash");
-			if (fps > 0f)
-				DashDuration = frameCnt / fps;
+			float fps     = (float)frames.GetAnimationSpeed("Dash");
+			int   cnt     = frames.GetFrameCount("Dash");
+			float animDur = fps > 0f ? cnt / fps : DashDuration;
+			_sprite.SpeedScale = DashDuration > 0f ? Mathf.Clamp(animDur / DashDuration, 1f, 4f) : 1f;
 		}
 
-		DashSpeed = DashDuration > 0f ? DashDistance / DashDuration : DashSpeed;
-
-		_hurtbox.SetInvincible(DashDuration);
+		_hurtbox.SetInvincible(DashDuration + 0.08f);
 		_dashOriginalMask = CollisionMask;
+		// Solo desactiva colisión contra enemigos (layer 3); mantiene World (layer 1)
 		SetCollisionMaskValue(DashEnemyCollisionLayer, false);
 
 		ChangeState(State.Dashing);
 	}
 
-	/// <summary>Restaura la mascara de colision original al terminar el dash</summary>
 	private void EndDash()
 	{
 		CollisionMask = _dashOriginalMask;
+		if (_sprite != null)
+			_sprite.SpeedScale = 1.0f;
 	}
 }

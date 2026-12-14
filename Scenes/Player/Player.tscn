@@ -502,6 +502,7 @@ atlas = ExtResource("11_io2mu")
 region = Rect2(2048, 0, 256, 100)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_fcbn2"]
+resource_local_to_scene = true
 animations = [{
 "frames": [{
 "duration": 1.0,
@@ -929,10 +930,10 @@ size = Vector2(69.3125, 77.875)
 size = Vector2(217, 79.203125)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4wape"]
-size = Vector2(94, 78.921875)
+size = Vector2(46, 72)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t26db"]
-size = Vector2(87, 78.5)
+size = Vector2(120, 92)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i5acl"]
 size = Vector2(100, 78)
@@ -945,7 +946,9 @@ script = ExtResource("1_ude3g")
 position = Vector2(-4.59375, -34)
 scale = Vector2(1.038, 1)
 sprite_frames = SubResource("SpriteFrames_fcbn2")
-animation = &"NormalIdle"
+animation = &"AttackB"
+frame = 12
+frame_progress = 1.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=706464934]
 
@@ -987,7 +990,7 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ParryBox" unique_id=1622439877]
-position = Vector2(10, -38.25)
+position = Vector2(18, -42)
 shape = SubResource("RectangleShape2D_t26db")
 
 [node name="AttackHitboxB" type="Area2D" parent="." unique_id=1052414385]

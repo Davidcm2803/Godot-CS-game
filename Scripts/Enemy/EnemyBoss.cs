@@ -1,27 +1,47 @@
 using Godot;
 
 /// <summary>
-/// Enemigo jefe. Hereda toda la máquina de estados de EnemyAI tal cual.
-/// Pensado para más adelante meterle fases según el % de vida (ej. a 50%
-/// de vida cambia de patrón de ataque, se enoja y ataca más rápido, etc.)
-///
-/// ESQUELETO MÍNIMO: por ahora se comporta exactamente igual que un
-/// enemigo normal, pero ya separado en su propia clase para no mezclar la
-/// lógica de fases con el enemigo base cuando la agreguemos.
+/// Enemigo jefe (Demon Slime). Hereda toda la máquina de estados de EnemyAI,
+/// oculta la barra flotante individual (usa la barra fija superior central del HUD)
+/// y activa Fase 2 al bajar del 50% de vida (más rápido y agresivo).
 /// </summary>
 public partial class EnemyBoss : EnemyAI
 {
-    [ExportGroup("Boss")]
-    // % de vida (0 a 1) en el que arranca la fase 2. Se completa cuando
-    // definamos el patrón de ataques del jefe en detalle.
-    [Export] public float Phase2HealthPercent { get; set; } = 0.5f;
+	[ExportGroup("Boss")]
+	[Export] public string BossName            { get; set; } = "DEMON SLIME";
+	[Export] public float  Phase2HealthPercent { get; set; } = 0.5f;
 
-    protected bool _inPhase2 = false;
+	protected bool _inPhase2 = false;
 
-    // Punto de extensión para más adelante: EnemyAI ya conecta
-    // HealthSystem.HealthChanged internamente (ver EnemyAI.cs). Cuando
-    // definamos las fases, lo más limpio es sobreescribir ApplyStats() o
-    // escuchar el propio Health.HealthChanged acá para chequear el umbral
-    // y disparar la fase 2 (ej. subir ChaseSpeed, bajar AttackCooldown,
-    // cambiar de patrón de ataque). Por ahora queda vacío a propósito.
+	public override void _Ready()
+	{
+		base._Ready();
+
+		// El jefe usa la barra fija arriba en el centro del HUD, no la barrita flotante
+		if (_healthBar != null)
+			_healthBar.Visible = false;
+
+		if (_health != null)
+			_health.HealthChanged += CheckPhase2;
+	}
+
+	private void CheckPhase2(float current, float max)
+	{
+		if (_inPhase2 || max <= 0f || current <= 0f) return;
+		if (current / max <= Phase2HealthPercent)
+		{
+			_inPhase2       = true;
+			ChaseSpeed     *= 1.30f;
+			AttackCooldown *= 0.65f;
+			AttackDamage   *= 1.20f;
+
+			// Pulso visual carmesí al entrar en Fase 2
+			if (_sprite != null)
+			{
+				_sprite.Modulate = new Color(1.45f, 0.55f, 0.55f, 1f);
+				var tw = CreateTween();
+				tw.TweenProperty(_sprite, "modulate", new Color(1.12f, 0.90f, 0.90f, 1f), 0.5f);
+			}
+		}
+	}
 }

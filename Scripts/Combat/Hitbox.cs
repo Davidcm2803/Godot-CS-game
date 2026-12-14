@@ -78,4 +78,17 @@ public partial class Hitbox : Area2D
 		SetDeferred(Area2D.PropertyName.Monitoring,  false);
 		SetDeferred(Area2D.PropertyName.Monitorable, false);
 	}
+
+	/// <summary>Apagado definitivo al morir el dueño: deshabilita Monitoring, Monitorable y todos sus shapes.</summary>
+	public void DisablePermanently()
+	{
+		_active = false;
+		SetDeferred(Area2D.PropertyName.Monitoring,  false);
+		SetDeferred(Area2D.PropertyName.Monitorable, false);
+		foreach (Node child in GetChildren())
+		{
+			if (child is CollisionShape2D cs)
+				cs.SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
+		}
+	}
 }

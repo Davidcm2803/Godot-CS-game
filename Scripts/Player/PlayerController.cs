@@ -16,6 +16,15 @@ using Godot;
 /// </summary>
 public partial class PlayerController : CharacterBody2D
 {
+	// POCIONES curación completa (tecla F / acción "use_potion")
+	[Signal] public delegate void PotionsChangedEventHandler(int current, int max);
+
+	[ExportGroup("Potions")]
+	[Export] public int MaxPotions { get; set; } = 1;
+
+	private int _potionsLeft;
+	public  int CurrentPotions => _potionsLeft;
+
 	// DANIO RECIBIDO knockback y duracion del stun al ser golpeado
 	[ExportGroup("Hurt")]
 	[Export] public float HurtDuration   { get; set; } = 0.40f;
@@ -90,6 +99,9 @@ public partial class PlayerController : CharacterBody2D
 		_facingMirror.Track(_projectileSpawn);
 		_facingMirror.Apply(_facingDir, force: true);
 
+		_potionsLeft = MaxPotions;
+		EmitSignal(SignalName.PotionsChanged, _potionsLeft, MaxPotions);
+
 		ApplyPendingSpawnPoint();
 
 		ApplySpriteOffset();
@@ -123,12 +135,26 @@ public partial class PlayerController : CharacterBody2D
 		float dt = (float)delta;
 		//GD.Print($"[Player] Pos={GlobalPosition} OnFloor={IsOnFloor()} VelY={Velocity.Y}");
 
+		// poción de curación (tecla F): se lee incluso durante hit-freeze o Hurt
+		if (_state != State.Dead && Input.IsActionJustPressed("use_potion"))
+			TryUsePotion();
+
 		// congela todo durante el freeze de parry exitoso ni siquiera lee inputs
 		if (_hitFreezeTimer > 0f) { _hitFreezeTimer -= dt; return; }
 
 		// descuenta cooldowns de todas las acciones especiales cada frame
 		if (_parryCdTimer > 0f) _parryCdTimer -= dt;
 		if (_dashCdTimer  > 0f) _dashCdTimer  -= dt;
+
+		// parry global (tecla Q): usable al instante en el suelo incluso cancelando ataque
+		bool canParry = _state != State.Dead     &&
+						_state != State.Hurt     &&
+						_state != State.Dashing  &&
+						_state != State.Parrying &&
+						_parryCdTimer <= 0f      &&
+						IsOnFloor();
+		if (canParry && Input.IsActionJustPressed("parry_"))
+		{ BeginParry(); ApplySpriteOffset(); MoveAndSlide(); return; }
 
 		// inputs de ataque se leen antes del switch para capturar clicks
 		// en cualquier estado suelo o aire sin perder ninguno
@@ -242,6 +268,8 @@ public partial class PlayerController : CharacterBody2D
 	private void OnHitReceived(float damage, Vector2 hitPos)
 	{
 		if (_state == State.Dead) return;
+		// Breve invencibilidad post-golpe para evitar morir en 2 frames por enemigos superpuestos
+		_hurtbox?.SetInvincible(0.55f);
 		float dir  = GlobalPosition.X < hitPos.X ? -1 : 1;
 		Velocity   = new Vector2(dir * KnockbackForce, -80);
 		_hurtTimer = 0;
@@ -269,6 +297,8 @@ public partial class PlayerController : CharacterBody2D
 			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
 			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 		}
+		if (_sprite != null)
+			_sprite.SpeedScale = 1.0f;
 	}
 
 	/// <summary>La salud llego a cero desactiva hitboxes y pasa a Dead</summary>
@@ -290,6 +320,8 @@ public partial class PlayerController : CharacterBody2D
 	private void ChangeState(State next)
 	{
 		if (_state == next) return;
+		if (_state == State.Parrying && _sprite != null)
+			_sprite.SpeedScale = 1.0f;
 		_state = next;
 		UpdateAnimation();
 	}
@@ -301,6 +333,27 @@ public partial class PlayerController : CharacterBody2D
 			Velocity = new Vector2(Velocity.X, Velocity.Y + Gravity * dt);
 		else if (Velocity.Y > 0)
 			Velocity = new Vector2(Velocity.X, 0);
+	}
+
+	/// <summary>Usa una poción roja para curar el 100% de la vida.</summary>
+	public bool TryUsePotion()
+	{
+		if (_potionsLeft <= 0 || _health == null || _health.IsDead) return false;
+		if (_health.CurrentHealth >= _health.MaxHealth) return false;
+
+		_potionsLeft--;
+		_health.Heal(_health.MaxHealth);
+		_hurtbox?.SetInvincible(0.35f);
+		EmitSignal(SignalName.PotionsChanged, _potionsLeft, MaxPotions);
+
+		// Destello verde-dorado de curación en el sprite
+		if (_sprite != null)
+		{
+			_sprite.Modulate = new Color(0.65f, 1.4f, 0.75f, 1f);
+			var tw = CreateTween();
+			tw.TweenProperty(_sprite, "modulate", Colors.White, 0.25f);
+		}
+		return true;
 	}
 
 	// PROPIEDADES PUBLICAS

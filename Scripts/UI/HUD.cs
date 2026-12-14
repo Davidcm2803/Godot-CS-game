@@ -2,11 +2,21 @@ using Godot;
 
 public partial class HUD : Control
 {
-	private ProgressBar _healthBar;
-	private ProgressBar _postureBar;
-	private ProgressBar _enemyPostureBar;
+	private Godot.Range _healthBar;
+	private Godot.Range _postureBar;
+	private Godot.Range _enemyPostureBar;
 	private Label       _parryLabel;
 	private Label       _stunLabel;
+
+	// Poción de curación
+	private Sprite2D    _potionIcon;
+	private Label       _potionLabel;
+
+	// Barra fija superior central del Boss (solo visible en escenas con EnemyBoss)
+	private Control     _bossBarRoot;
+	private Label       _bossNameLabel;
+	private Godot.Range _bossHealthBar;
+	private Label       _bossHpLabel;
 
 	private float _parryLabelTimer = 0f;
 	private float _stunLabelTimer  = 0f;
@@ -14,45 +24,45 @@ public partial class HUD : Control
 
 	private PlayerController _player;
 	private EnemyAI          _enemy;
+	private EnemyBoss        _boss;
 
 	public override void _Ready()
 	{
-		// En HUD.tscn PlayerHealth/health_bar es un Sprite2D con HealthBar.cs,
-		// por eso usamos GetNodeOrNull<ProgressBar> para no crashear con InvalidCastException.
-		_healthBar       = GetNodeOrNull<ProgressBar>("PlayerHealth/health_bar");
-		_postureBar      = GetNodeOrNull<ProgressBar>("PlayerPosture/posture_bar");
-		_enemyPostureBar = GetNodeOrNull<ProgressBar>("EnemyPosture/enemy_posture_bar");
+		_healthBar       = GetNodeOrNull<Godot.Range>("PlayerHealth/health_bar");
+		_postureBar      = GetNodeOrNull<Godot.Range>("PlayerPosture/posture_bar");
+		_enemyPostureBar = GetNodeOrNull<Godot.Range>("EnemyPosture/enemy_posture_bar");
 		_parryLabel      = GetNodeOrNull<Label>("ParryIndicator/Label")
 						?? GetNodeOrNull<Label>("ParryIndicator");
 		_stunLabel       = GetNodeOrNull<Label>("StunIndicator");
+
+		_potionIcon    = GetNodeOrNull<Sprite2D>("PotionSlot/Icon");
+		_potionLabel   = GetNodeOrNull<Label>("PotionSlot/CountLabel");
+
+		_bossBarRoot   = GetNodeOrNull<Control>("BossBar");
+		_bossNameLabel = GetNodeOrNull<Label>("BossBar/BossName");
+		_bossHealthBar = GetNodeOrNull<Godot.Range>("BossBar/HealthBar");
+		_bossHpLabel   = GetNodeOrNull<Label>("BossBar/HpLabel");
 
 		if (_parryLabel != null)
 		{
 			_parryLabel.Text    = "PARRY!";
 			_parryLabel.Visible = false;
 		}
-		if (_stunLabel != null) _stunLabel.Visible = false;
+		if (_stunLabel   != null) _stunLabel.Visible   = false;
+		if (_bossBarRoot != null) _bossBarRoot.Visible = false;
 
 		if (_healthBar != null)
 		{
 			_healthBar.MaxValue = 100f;
 			_healthBar.Value    = 100f;
-
-			var redFill = new StyleBoxFlat { BgColor = new Color(0.85f, 0.1f, 0.1f) };
-			var redBg   = new StyleBoxFlat { BgColor = new Color(0.2f, 0.0f, 0.0f) };
-			_healthBar.AddThemeStyleboxOverride("fill", redFill);
-			_healthBar.AddThemeStyleboxOverride("background", redBg);
+			_healthBar.AddThemeStyleboxOverride("fill",       new StyleBoxFlat { BgColor = new Color(0.85f, 0.1f, 0.1f) });
+			_healthBar.AddThemeStyleboxOverride("background", new StyleBoxFlat { BgColor = new Color(0.2f, 0.0f, 0.0f) });
 		}
 
 		if (_postureBar != null)
 		{
 			_postureBar.MaxValue = 100f;
 			_postureBar.Value    = 0f;
-
-			var postureFill = new StyleBoxFlat { BgColor = new Color(0.9f, 0.7f, 0.1f) };
-			var postureBg   = new StyleBoxFlat { BgColor = new Color(0.2f, 0.15f, 0.0f) };
-			_postureBar.AddThemeStyleboxOverride("fill", postureFill);
-			_postureBar.AddThemeStyleboxOverride("background", postureBg);
 		}
 
 		if (_enemyPostureBar != null)
@@ -84,12 +94,28 @@ public partial class HUD : Control
 				_postureBar.MaxValue = _player.Posture.MaxPosture;
 				_postureBar.Value    = _player.Posture.CurrentPosture;
 			}
+			_player.PotionsChanged += OnPlayerPotionsChanged;
+			OnPlayerPotionsChanged(_player.CurrentPotions, _player.MaxPotions);
 		}
 
 		if (_enemy != null)
 		{
 			_enemy.Posture.PostureChanged += OnEnemyPostureChanged;
 			_enemy.Posture.PostureBroken  += OnEnemyPostureBroken;
+		}
+
+		// Busca si hay un Boss en la escena actual (por grupo "boss")
+		var bosses = GetTree().GetNodesInGroup("boss");
+		if (bosses.Count > 0 && bosses[0] is EnemyBoss boss && _bossBarRoot != null)
+		{
+			_boss = boss;
+			_bossBarRoot.Visible = true;
+			if (_bossNameLabel != null)
+				_bossNameLabel.Text = _boss.BossName;
+
+			_boss.Health.HealthChanged += OnBossHealthChanged;
+			_boss.Health.Died          += OnBossDied;
+			OnBossHealthChanged(_boss.Health.CurrentHealth, _boss.Health.MaxHealth);
 		}
 	}
 
@@ -101,12 +127,19 @@ public partial class HUD : Control
 				_player.Health.HealthChanged -= OnPlayerHealthChanged;
 			if (_postureBar != null && _player.Posture != null)
 				_player.Posture.PostureChanged -= OnPlayerPostureChanged;
+			_player.PotionsChanged -= OnPlayerPotionsChanged;
 		}
 
 		if (_enemy != null && _enemy.Posture != null)
 		{
 			_enemy.Posture.PostureChanged -= OnEnemyPostureChanged;
 			_enemy.Posture.PostureBroken  -= OnEnemyPostureBroken;
+		}
+
+		if (_boss != null && _boss.Health != null)
+		{
+			_boss.Health.HealthChanged -= OnBossHealthChanged;
+			_boss.Health.Died          -= OnBossDied;
 		}
 	}
 
@@ -147,6 +180,31 @@ public partial class HUD : Control
 		if (_postureBar == null) return;
 		_postureBar.MaxValue = max;
 		_postureBar.Value    = current;
+	}
+
+	private void OnPlayerPotionsChanged(int current, int max)
+	{
+		if (_potionLabel != null)
+			_potionLabel.Text = current > 0 ? $"x{current} [F]" : "x0";
+		if (_potionIcon != null)
+			_potionIcon.Modulate = current > 0 ? Colors.White : new Color(0.45f, 0.45f, 0.45f, 0.6f);
+	}
+
+	private void OnBossHealthChanged(float current, float max)
+	{
+		if (_bossHealthBar != null)
+		{
+			_bossHealthBar.MaxValue = max;
+			_bossHealthBar.Value    = current;
+		}
+		if (_bossHpLabel != null)
+			_bossHpLabel.Text = $"{Mathf.CeilToInt(current)} / {Mathf.CeilToInt(max)}";
+	}
+
+	private void OnBossDied()
+	{
+		if (_bossHpLabel != null)
+			_bossHpLabel.Text = "DERROTADO";
 	}
 
 	private void OnEnemyPostureChanged(float current, float max)

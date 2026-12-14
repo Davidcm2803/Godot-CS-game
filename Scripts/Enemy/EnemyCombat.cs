@@ -17,10 +17,10 @@ public partial class EnemyAI
     [Export] public float AttackDamage { get; set; } = 10f;
     // Duración total del ataque, se calcula automáticamente desde la animación
     [Export] public float AttackDuration { get; set; } = 0.60f;
-    // Momento en que el hitbox se activa durante el ataque
-    [Export] public float AttackHitStart { get; set; } = 0.15f;
+    // Momento en que el hitbox se activa durante el ataque (coincide con el tajo real)
+    [Export] public float AttackHitStart { get; set; } = 0.48f;
     // Momento en que el hitbox se desactiva durante el ataque
-    [Export] public float AttackHitEnd   { get; set; } = 0.45f;
+    [Export] public float AttackHitEnd   { get; set; } = 0.68f;
     // Tiempo de espera entre ataques
     [Export] public float AttackCooldown { get; set; } = 0.8f;
     // Duración del estado de daño recibido
@@ -43,11 +43,15 @@ public partial class EnemyAI
         Velocity         = new Vector2(0f, Velocity.Y);
         _preAttackTimer += dt;
 
-        // Sigue orientándose al jugador durante la telegrafía
+        // Sigue orientándose al jugador durante la telegrafía (con zona muerta anti-espejo)
         if (_player != null)
         {
-            _facingDir = (_player.GlobalPosition.X > GlobalPosition.X) ? 1 : -1;
-            UpdateSpriteFacing();
+            float dx = _player.GlobalPosition.X - GlobalPosition.X;
+            if (Mathf.Abs(dx) > 16f)
+            {
+                _facingDir = dx > 0 ? 1 : -1;
+                UpdateSpriteFacing();
+            }
         }
 
         if (_preAttackTimer >= PreAttackDuration)
@@ -128,15 +132,15 @@ public partial class EnemyAI
         ChangeState(State.Hurt);
     }
 
-    // El enemigo muere — se congela completamente y reproduce la animación de muerte
+    // El enemigo muere — apaga hitbox definitivamente y reproduce animación de muerte
     private void OnDied()
     {
-        _attackHitbox?.Deactivate();
+        _attackHitbox?.DisablePermanently();
 
         // Detiene todo movimiento inmediatamente
         Velocity = Vector2.Zero;
 
-        // Desactiva colisiones y hurtbox para que no bloquee ni siga recibiendo golpes
+        // Desactiva colisiones y hurtbox para que no bloquee ni siga recibiendo/haciendo daño
         SetDeferred(CharacterBody2D.PropertyName.CollisionMask, 0u);
         SetDeferred(CharacterBody2D.PropertyName.CollisionLayer, 0u);
         _hurtbox?.SetDeferred(Area2D.PropertyName.Monitorable, false);

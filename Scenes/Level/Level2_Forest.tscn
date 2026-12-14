@@ -1,0 +1,828 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bre44dm48jugd" path="res://Scenes/Player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://slruobkd445k" path="res://Scenes/Enemy/Enemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/EnemyBat.tscn" id="3_bat"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/BossDemonSlime.tscn" id="4_boss"]
+[ext_resource type="PackedScene" uid="uid://cpgodd8nodat0" path="res://Scenes/UI/HUD.tscn" id="5_hud"]
+[ext_resource type="Script" uid="uid://dek11lrt3a12m" path="res://Scripts/Level/LevelExit.cs" id="6_exit"]
+[ext_resource type="Script" path="res://Scripts/Level/LevelCamera.cs" id="7_cam"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/GroundTiles/grass_tileset.png" id="8_tiles"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/ParallaxForest/v1/layers/parallax-forest-back-trees.png" id="9_bg9"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/ParallaxForest/v1/layers/parallax-forest-lights.png" id="10_bg10"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/ParallaxForest/v1/layers/parallax-forest-middle-trees.png" id="11_bg11"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/ParallaxForest/v1/layers/parallax-forest-front-trees.png" id="12_bg12"]
+
+[sub_resource type="RectangleShape2D" id="Rect_ground"]
+size = Vector2(2424, 64)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(80, 760)
+
+[sub_resource type="RectangleShape2D" id="Rect_exit"]
+size = Vector2(70, 500)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_0"]
+size = Vector2(144, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_1"]
+size = Vector2(144, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_2"]
+size = Vector2(192, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_3"]
+size = Vector2(144, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_4"]
+size = Vector2(192, 20)
+
+[node name="Level2_Forest" type="Node2D"]
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="BackTrees" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.15, 1)
+motion_mirroring = Vector2(2339.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/BackTrees"]
+position = Vector2(0.0, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("9_bg9")
+centered = false
+
+[node name="Sprite_1" type="Sprite2D" parent="ParallaxBackground/BackTrees"]
+position = Vector2(1169.6, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("9_bg9")
+centered = false
+
+[node name="Lights" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.25, 1)
+motion_mirroring = Vector2(2339.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/Lights"]
+position = Vector2(0.0, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("10_bg10")
+centered = false
+
+[node name="Sprite_1" type="Sprite2D" parent="ParallaxBackground/Lights"]
+position = Vector2(1169.6, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("10_bg10")
+centered = false
+
+[node name="MiddleTrees" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.45, 1)
+motion_mirroring = Vector2(2339.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/MiddleTrees"]
+position = Vector2(0.0, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("11_bg11")
+centered = false
+
+[node name="Sprite_1" type="Sprite2D" parent="ParallaxBackground/MiddleTrees"]
+position = Vector2(1169.6, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("11_bg11")
+centered = false
+
+[node name="FrontTrees" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.7, 1)
+motion_mirroring = Vector2(2339.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/FrontTrees"]
+position = Vector2(0.0, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("12_bg12")
+centered = false
+
+[node name="Sprite_1" type="Sprite2D" parent="ParallaxBackground/FrontTrees"]
+position = Vector2(1169.6, -16)
+scale = Vector2(4.3, 4.3)
+texture = ExtResource("12_bg12")
+centered = false
+
+[node name="Ground" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+position = Vector2(1152.0, 643.0)
+shape = SubResource("Rect_ground")
+
+[node name="G_0" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(0, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_1" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(48, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_2" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(96, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_3" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(144, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_4" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(192, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_5" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(240, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_6" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(288, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_7" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(336, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_8" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(384, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_9" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(432, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_10" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(480, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_11" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(528, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_12" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(576, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_13" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(624, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_14" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(672, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_15" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(720, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_16" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(768, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_17" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(816, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_18" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(864, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_19" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(912, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_20" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(960, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_21" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1008, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_22" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1056, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_23" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1104, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_24" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1152, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_25" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1200, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_26" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1248, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_27" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1296, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_28" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1344, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_29" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1392, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_30" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1440, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_31" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1488, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_32" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1536, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_33" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1584, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_34" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1632, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_35" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1680, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_36" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1728, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_37" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1776, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_38" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1824, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_39" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1872, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_40" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1920, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_41" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(1968, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_42" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2016, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_43" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2064, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_44" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2112, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_45" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2160, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_46" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2208, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_47" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2256, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_48" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2304, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_49" type="Sprite2D" parent="Ground"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(2352, 602)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="Platforms" type="Node2D" parent="."]
+
+[node name="Step_Left1" type="StaticBody2D" parent="Platforms" groups=["platform"]]
+position = Vector2(380, 542)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Step_Left1"]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_0")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Step_Left1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-72.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Step_Left1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Step_Left1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(240, 0, 16, 19)
+
+[node name="Step_Left2" type="StaticBody2D" parent="Platforms" groups=["platform"]]
+position = Vector2(660, 474)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Step_Left2"]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_1")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Step_Left2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-72.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Step_Left2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Step_Left2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(240, 0, 16, 19)
+
+[node name="Perch_High" type="StaticBody2D" parent="Platforms" groups=["platform"]]
+position = Vector2(980, 406)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Perch_High"]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_2")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Perch_High"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-96.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Perch_High"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-48.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Perch_High"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(0.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_3" type="Sprite2D" parent="Platforms/Perch_High"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(48.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(240, 0, 16, 19)
+
+[node name="Step_Right1" type="StaticBody2D" parent="Platforms" groups=["platform"]]
+position = Vector2(1620, 542)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Step_Right1"]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_3")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Step_Right1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-72.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Step_Right1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Step_Right1"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(24.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(240, 0, 16, 19)
+
+[node name="Step_Right2" type="StaticBody2D" parent="Platforms" groups=["platform"]]
+position = Vector2(1920, 474)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Step_Right2"]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_4")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Step_Right2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-96.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(208, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Step_Right2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(-48.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Step_Right2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(0.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(224, 0, 16, 19)
+
+[node name="T_3" type="Sprite2D" parent="Platforms/Step_Right2"]
+modulate = Color(0.94, 0.86, 0.7, 1)
+position = Vector2(48.0, -9)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("8_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(240, 0, 16, 19)
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="WallLeft" type="StaticBody2D" parent="Walls"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallLeft"]
+position = Vector2(-40, 324)
+shape = SubResource("Rect_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="Walls"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallRight"]
+position = Vector2(2344, 324)
+shape = SubResource("Rect_wall")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+script = ExtResource("7_cam")
+LevelLeftLimit = 0
+LevelRightLimit = 2304
+FixedCameraY = 324.0
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(150, 611)
+
+[node name="Enemy1" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(760, 611)
+PatrolRange = 140.0
+
+[node name="Enemy2" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(1360, 611)
+PatrolRange = 160.0
+
+[node name="Enemy3" parent="." instance=ExtResource("2_enemy")]
+position = Vector2(1980, 611)
+PatrolRange = 140.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Hud" parent="UI" instance=ExtResource("5_hud")]
+
+[node name="SpawnLeft" type="Marker2D" parent="."]
+position = Vector2(150, 611)
+
+[node name="SpawnRight" type="Marker2D" parent="."]
+position = Vector2(2154, 611)
+
+[node name="ExitLeft" type="Area2D" parent="."]
+position = Vector2(30, 360)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("6_exit")
+TargetScenePath = "res://Scenes/Level/DemoLevel.tscn"
+TargetSpawnPoint = "SpawnRight"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitLeft"]
+shape = SubResource("Rect_exit")
+
+[node name="ExitRight" type="Area2D" parent="."]
+position = Vector2(2274, 360)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("6_exit")
+TargetScenePath = "res://Scenes/Level/Level3_AutumnWoods.tscn"
+TargetSpawnPoint = "SpawnLeft"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight"]
+shape = SubResource("Rect_exit")

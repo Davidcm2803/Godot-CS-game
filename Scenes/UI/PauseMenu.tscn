@@ -185,6 +185,7 @@ Clic Der.       Ataque cuerpo a cuerpo
 E               Ataque normal / aéreo
 L               Dash (invencible)
 Q               Parry
+F               Poción (cura 100% vida)
 Esc             Pausa"
 horizontal_alignment = 1
 

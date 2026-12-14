@@ -8,17 +8,17 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
 ## Estructura real del proyecto
 - `Scenes/` — Escenas (`.tscn`):
   - `Scenes/Player/Player.tscn`
-  - `Scenes/Enemy/Enemy.tscn`
+  - `Scenes/Enemy/Enemy.tscn`, `Scenes/Enemy/EnemyBat.tscn`, `Scenes/Enemy/BossDemonSlime.tscn`
   - `Scenes/Attacks/Projectile.tscn`
-  - `Scenes/Level/DemoLevel.tscn`, `Scenes/Level/level2.tscn`
-  - `Scenes/UI/HUD.tscn`
+  - `Scenes/Level/DemoLevel.tscn`, `Scenes/Level/Level2_Forest.tscn`, `Scenes/Level/Level3_AutumnWoods.tscn`, `Scenes/Level/Level4_Canyon.tscn`, `Scenes/Level/Level4_MountainDusk.tscn`, `Scenes/Level/level2.tscn`, `Scenes/Level/Level7_BossArena.tscn`
+  - `Scenes/UI/HUD.tscn`, `Scenes/UI/PauseMenu.tscn`
 - `Scripts/` — Código C# (`.cs`), organizado por dominio:
   - `Scripts/Player/` — `PlayerController` dividido en *partial classes*: `PlayerController.cs` (núcleo/estados), `PlayerMovement.cs`, `PlayerCombat.cs`, `PlayerDash.cs`, `PlayerParry.cs`, `PlayerAnimator.cs`.
   - `Scripts/Enemy/` — `EnemyAI` dividido en *partial classes*: `EnemyAI.cs` (núcleo), `EnemyMovement.cs`, `EnemyCombat.cs`, `EnemyDetection.cs`, `EnemyAnimator.cs`; subclases `EnemyBoss.cs`, `EnemyFlying.cs`, `EnemyRanged.cs`; recurso `EnemyStats.cs` (`[GlobalClass]`).
   - `Scripts/Combat/` — `Hitbox.cs`, `Hurtbox.cs`, `Projectile.cs`, `FacingMirror.cs`.
   - `Scripts/Systems/` — `HealthSystem.cs`, `PostureSystem.cs`, `HealthBar.cs`, `SceneTransition.cs` (Autoload singleton).
-  - `Scripts/Level/` — `LevelExit.cs`.
-  - `Scripts/UI/` — `HUD.cs`.
+  - `Scripts/Level/` — `LevelExit.cs`, `LevelCamera.cs`.
+  - `Scripts/UI/` — `HUD.cs`, `PauseMenu.cs`.
 - `Resources/` — Sprites, fondos y UI (pixel art). **No modificar ni borrar sin permiso.**
 - `addons/` — Plugins de terceros (GitPlugin). **No tocar.**
 
@@ -57,7 +57,7 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
 - Para que el piso se vea a la **misma altura visual** en todos los niveles (sin saltos de medio escalón al cambiar de escena), mantener `Ground_top_Y - Camera2D_Y = +287` (en viewport `1152×648`, el piso queda en `Y = 611` de pantalla, 37 px sobre el borde inferior).
 
 ### Input Map (`project.godot`)
-`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (L), `parry_` (Q), `pause` (Esc).
+`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (L), `parry_` (Q), `use_potion` (F), `pause` (Esc).
 
 ---
 

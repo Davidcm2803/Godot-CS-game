@@ -14,7 +14,7 @@ public partial class EnemyAI
 	// Rango en el que deja de perseguir — debe ser MAYOR a AggroRange para evitar parpadeo
 	[Export] public float DeaggroRange { get; set; } = 450f;
 	// Distancia de golpe: qué tan cerca debe estar del jugador para atacar
-	[Export] public float AttackRange { get; set; } = 115f;
+	[Export] public float AttackRange { get; set; } = 95f;
 
 	// protected: EnemyRanged necesita leer _player y _playerInSight para
 	// decidir cuándo mantener distancia en vez de cerrarla.

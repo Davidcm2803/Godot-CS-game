@@ -1,51 +1,31 @@
 using Godot;
 
 /// <summary>
-/// Parte parcial de PlayerController: parry. Refleja ataques enemigos
-/// durante una ventana activa en los frames 4-7 de la animacion "Parry"
-/// (9 frames en total). La ventana se recalcula automaticamente a partir
-/// de los fps y el frame count reales de la animacion.
+/// Parte parcial de PlayerController: parry estilo Sekiro.
+/// Se activa AL INSTANTE al pulsar Q (0s de startup delay) durante 0.32s.
+/// Un parry exitoso cancela el golpe, mete gran daño de postura al enemigo,
+/// da i-frames, destello dorado, hit-freeze y resetea el cooldown para encadenar parries.
 /// </summary>
 public partial class PlayerController
 {
-	// PARRY ventana activa en frames 4-7 de la animacion de 9 frames
 	[ExportGroup("Parry")]
-	[Export] public float ParryWindowStart { get; set; } = 0.13f;  // inicio frame 4
-	[Export] public float ParryWindowEnd   { get; set; } = 0.46f;  // fin frame 7
-	[Export] public float ParryDuration    { get; set; } = 0.60f;  // duracion total
-	[Export] public float ParryCooldown    { get; set; } = 0.60f;
-	[Export] public float ParryPostureDmg  { get; set; } = 40f;
-	[Export] public float ParryFreezeTime  { get; set; } = 0.12f;
+	[Export] public float ParryWindowStart { get; set; } = 0.00f;  // instantáneo al pulsar Q
+	[Export] public float ParryWindowEnd   { get; set; } = 0.32f;  // ventana activa generosa y precisa
+	[Export] public float ParryDuration    { get; set; } = 0.42f;  // duración total corta y ágil
+	[Export] public float ParryCooldown    { get; set; } = 0.25f;  // cooldown si fallás (0 si acertás)
+	[Export] public float ParryPostureDmg  { get; set; } = 55f;
+	[Export] public float ParryFreezeTime  { get; set; } = 0.10f;
 
 	private float _parryTimer;
 	private float _parryCdTimer;
-	private bool  _parryActive = false;  // true solo durante frames 4-7 del parry
+	private bool  _parryActive = false;
 
-	// ESTADOS
-
-	/// <summary>
-	/// Parry ventana activa en frames 4-7 de la animacion de 9 frames
-	/// Timeline
-	///   0s               animacion empieza frames 1-3 anticipacion
-	///   ParryWindowStart ParryBox se activa frame 4
-	///   ParryWindowEnd   ParryBox se desactiva despues frame 7
-	///   ParryDuration    estado termina vuelve a Idle
-	/// </summary>
 	private void StateParrying(float dt)
 	{
-		Velocity     = new Vector2(0, Velocity.Y);
+		Velocity = new Vector2(Mathf.MoveToward(Velocity.X, 0f, MoveSpeed * dt * 8f), Velocity.Y);
 		ApplyGravity(dt);
 		_parryTimer += dt;
 
-		// abre la ventana de parry en frame 4
-		if (_parryTimer >= ParryWindowStart && _parryTimer < ParryWindowEnd && !_parryActive)
-		{
-			_parryActive = true;
-			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  true);
-			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, true);
-		}
-
-		// cierra la ventana de parry en frame 8 recuperacion
 		if (_parryTimer >= ParryWindowEnd && _parryActive)
 		{
 			_parryActive = false;
@@ -53,49 +33,34 @@ public partial class PlayerController
 			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 		}
 
-		// termina el estado al completar los 9 frames
 		if (_parryTimer >= ParryDuration)
 		{
-			_parryTimer = 0;
-			ChangeState(State.Idle);
+			_parryTimer = 0f;
+			ChangeState(IsOnFloor() ? State.Idle : State.Falling);
 		}
 	}
 
-	// INICIO DE ACCIONES
-
-	/// <summary>
-	/// Parry calcula ventana activa automaticamente desde los frames
-	/// de la animacion "Parry" frames 4-7 son la ventana activa
-	/// </summary>
 	private void BeginParry()
 	{
-		_parryTimer   = 0;
-		_parryActive  = false;
+		_attackHitbox?.Deactivate();
+		_attackHitboxB?.Deactivate();
+
+		_parryTimer   = 0f;
 		_parryCdTimer = ParryCooldown;
 
-		var frames = _sprite.SpriteFrames;
-		if (frames.HasAnimation("Parry"))
-		{
-			float fps      = (float)frames.GetAnimationSpeed("Parry");
-			int   total    = frames.GetFrameCount("Parry");
-			float frameDur = fps > 0f ? 1f / fps : 0.066f;
-
-			// ventana activa frames 4-7 indice base 0 osea 3 al 6
-			ParryWindowStart = frameDur * 3f;
-			ParryWindowEnd   = frameDur * 7f;
-			ParryDuration    = fps > 0f ? total / fps : 0.60f;
-		}
+		// Ventana de parry activa AL INSTANTE (frame 0)
+		_parryActive = true;
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  true);
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, true);
 
 		ChangeState(State.Parrying);
+		if (_sprite != null)
+		{
+			_sprite.SpeedScale = 1.6f; // animación más ágil acorde a 0.42s
+			_sprite.Play("Parry");
+		}
 	}
 
-	// CALLBACKS DE SENIALES
-
-	/// <summary>
-	/// ParryBox toco un hitbox enemigo durante la ventana activa frames 4-7
-	/// aplica danio de postura al enemigo otorga iframes y congela el frame
-	/// filtra hitboxes propios para evitar auto-parry
-	/// </summary>
 	private void OnParryBoxAreaEntered(Area2D area)
 	{
 		if (!_parryActive) return;
@@ -107,8 +72,7 @@ public partial class PlayerController
 
 	/// <summary>
 	/// Hook llamado por Hurtbox.ReceiveHit antes de aplicar daño.
-	/// Evita que un golpe entre al Hurtbox en el mismo frame en que ParryBox
-	/// esta activo (race condition de orden de señales de fisica).
+	/// Garantiza que ningún golpe entre durante la ventana activa de parry.
 	/// </summary>
 	private bool InterceptHitForParry(Hitbox source)
 	{
@@ -119,7 +83,8 @@ public partial class PlayerController
 
 	private void ExecuteParry(Hitbox enemyHitbox)
 	{
-		_parryActive = false;
+		_parryActive  = false;
+		_parryCdTimer = 0f; // permite encadenar parries al instante
 		_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
 		_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 
@@ -130,9 +95,18 @@ public partial class PlayerController
 			enemyHitbox.Deactivate();
 		}
 
-		_hurtbox.SetInvincible(0.3f);
+		_hurtbox.SetInvincible(0.45f);
 		_hitFreezeTimer = ParryFreezeTime;
 		_parryTimer     = 0f;
-		ChangeState(State.Idle);
+
+		if (_sprite != null)
+		{
+			_sprite.SpeedScale = 1.0f;
+			_sprite.Modulate   = new Color(1.5f, 1.35f, 0.7f, 1f); // destello dorado de parry
+			var tw = CreateTween();
+			tw.TweenProperty(_sprite, "modulate", Colors.White, 0.22f);
+		}
+
+		ChangeState(IsOnFloor() ? State.Idle : State.Falling);
 	}
 }
