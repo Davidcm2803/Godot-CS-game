@@ -4,6 +4,11 @@ using Godot;
 /// Parte parcial de EnemyAI: locomoción básica. Patrulla automáticamente
 /// desde su posición inicial usando PatrolRange, espera en cada extremo,
 /// y persigue al jugador (Chase) cuando lo tiene a la vista.
+///
+/// Métodos "protected virtual" para que las subclases puedan cambiar SOLO
+/// lo que necesitan sin reescribir todo el enemigo:
+///   - EnemyFlying  sobreescribe ApplyGravity (no cae) y StateChase (persigue también en Y)
+///   - EnemyRanged  sddobreescribe StateChase (mantiene distancia en vez de cerrarla)
 /// </summary>
 public partial class EnemyAI
 {
@@ -18,27 +23,36 @@ public partial class EnemyAI
 	[Export] public float IdleWaitTime { get; set; } = 1.5f;
 	// Distancia en píxeles que patrulla hacia cada lado desde su posición inicial
 	[Export] public float PatrolRange  { get; set; } = 150f;
-	// Cuántos frames espera antes de empezar a patrullar — evita que salga corriendo al arrancar
+	// Segundos que espera antes de empezar a patrullar — evita que salga corriendo al arrancar
 	[Export] public float StartDelay   { get; set; } = 0.3f;
 
-	private float _idleTimer       = 0f;
-	private float _startDelayTimer = 0f;   // evita que el enemigo corra al arrancar
-	private bool  _startReady      = false; // true cuando el delay inicial terminó
+	// protected: las subclases pueden necesitar leer/ajustar el estado de
+	// patrulla y persecución (ej. EnemyBoss podría querer resetear _idleTimer).
+	protected float _idleTimer       = 0f;
+	protected float _startDelayTimer = 0f;   // cuenta regresiva del delay inicial
+	protected bool  _startReady      = false; // true recién cuando el delay inicial terminó
 
-	private int   _facingDir     = -1;
-	private int   _patrolDir     =  1;
-	private float _patrolOriginX =  0f;
+	protected int   _facingDir     = -1;
+	protected int   _patrolDir     =  1;
+	protected float _patrolOriginX =  0f;
 
-	// Guarda la posición real del nodo como centro de patrulla — se llama diferido
+	// Guarda la posición real del nodo como centro de patrulla — se llama
+	// diferido desde _Ready (ver EnemyAI.cs) para asegurar que GlobalPosition
+	// ya tiene el valor final puesto en el editor/escena.
+	//
+	// BUGFIX: antes esto ponía "_startReady = true" acá mismo, lo que anulaba
+	// StartDelay por completo (este método corre casi en el mismo frame que
+	// _Ready gracias a CallDeferred). Ahora _startReady lo maneja únicamente
+	// el conteo de _startDelayTimer en _PhysicsProcess (ver EnemyAI.cs), así
+	// el delay inicial funciona de verdad.
 	private void InitPatrolOrigin()
 	{
 		_patrolOriginX = GlobalPosition.X;
-		_startReady    = true;
-		ChangeState(State.Patrol);
+		UpdateAnimation();   // fuerza la animación acorde al estado actual, sin pasar por el guard de ChangeState
 	}
 
 	// Mueve al enemigo de un extremo al otro dentro del rango de patrulla
-	private void StatePatrol(float dt)
+	protected virtual void StatePatrol(float dt)
 	{
 		// Si detecta al jugador, abandona la patrulla inmediatamente
 		if (_playerInSight) { ChangeState(State.Chase); return; }
@@ -64,7 +78,7 @@ public partial class EnemyAI
 	}
 
 	// Pausa en el extremo de la patrulla antes de invertir dirección
-	private void StateIdle(float dt)
+	protected virtual void StateIdle(float dt)
 	{
 		Velocity    = new Vector2(0f, Velocity.Y);
 		_idleTimer -= dt;
@@ -79,17 +93,16 @@ public partial class EnemyAI
 		}
 	}
 
-	// Persigue al jugador — si ya está en rango, se frena y ataca
-	private void StateChase(float dt)
+	// Persigue al jugador — si ya está en rango, se frena y ataca.
+	//
+	// BUGFIX: acá se restaba _attackCdTimer una segunda vez (el core ya lo
+	// hace una vez por frame antes del switch, en EnemyAI.cs). Restarlo acá
+	// también hacía que el cooldown de ataque corriera al doble de velocidad
+	// mientras el enemigo perseguía. Se quitó ese bloque.
+	protected virtual void StateChase(float dt)
 	{
-		if (_attackCdTimer > 0f)
-		{
-			_attackCdTimer -= dt;
-		}
-
-
 		// Perdió de vista al jugador — vuelve a patrullar
-	if (_player == null || !_playerInSight) { ChangeState(State.Patrol); return; }
+		if (_player == null || !_playerInSight) { ChangeState(State.Patrol); return; }
 
 		// En rango de ataque — se frena, se orienta y ataca
 		if (_playerInRange)
@@ -120,7 +133,9 @@ public partial class EnemyAI
 		UpdateSpriteFacing();
 	}
 
-	private void ApplyGravity(float dt)
+	// Gravedad estándar, con velocidad de caída limitada. EnemyFlying la
+	// sobreescribe vacía para no caer nunca.
+	protected virtual void ApplyGravity(float dt)
 	{
 		if (!IsOnFloor())
 		{

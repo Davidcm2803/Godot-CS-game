@@ -77,6 +77,7 @@ public partial class PlayerController
 				"Death"        => new Vector2(1.078f, 1.04f),
 				"Jump"         => new Vector2(1.038f, 1.0f),
 				"Running"      => new Vector2(1.040f, 1.040f),
+				"NormalIdle"      => new Vector2(1.010f, 1.010f),
 				"Parry"        => new Vector2(1.100f, 1.100f),
 				"Dash"         => new Vector2(1.038f, 1.0f),
 				_              => new Vector2(1.038f, 1.0f)

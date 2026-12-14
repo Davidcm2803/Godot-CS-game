@@ -17,43 +17,49 @@ public partial class HUD : Control
 
 	public override void _Ready()
 	{
-		_healthBar       = GetNode<ProgressBar>("PlayerHealth/health_bar");
-		_postureBar      = GetNode<ProgressBar>("PlayerPosture/posture_bar");
+		// En HUD.tscn PlayerHealth/health_bar es un Sprite2D con HealthBar.cs,
+		// por eso usamos GetNodeOrNull<ProgressBar> para no crashear con InvalidCastException.
+		_healthBar       = GetNodeOrNull<ProgressBar>("PlayerHealth/health_bar");
+		_postureBar      = GetNodeOrNull<ProgressBar>("PlayerPosture/posture_bar");
 		_enemyPostureBar = GetNodeOrNull<ProgressBar>("EnemyPosture/enemy_posture_bar");
-		_parryLabel      = GetNodeOrNull<Label>("ParryIndicator");
+		_parryLabel      = GetNodeOrNull<Label>("ParryIndicator/Label")
+						?? GetNodeOrNull<Label>("ParryIndicator");
 		_stunLabel       = GetNodeOrNull<Label>("StunIndicator");
 
-		if (_parryLabel != null) _parryLabel.Visible = false;
-		if (_stunLabel  != null) _stunLabel.Visible  = false;
+		if (_parryLabel != null)
+		{
+			_parryLabel.Text    = "PARRY!";
+			_parryLabel.Visible = false;
+		}
+		if (_stunLabel != null) _stunLabel.Visible = false;
 
-		// Valores iniciales
-		_healthBar.MaxValue  = 100f;
-		_healthBar.Value     = 100f;
-		_postureBar.MaxValue = 100f;
-		_postureBar.Value    = 0f;
+		if (_healthBar != null)
+		{
+			_healthBar.MaxValue = 100f;
+			_healthBar.Value    = 100f;
+
+			var redFill = new StyleBoxFlat { BgColor = new Color(0.85f, 0.1f, 0.1f) };
+			var redBg   = new StyleBoxFlat { BgColor = new Color(0.2f, 0.0f, 0.0f) };
+			_healthBar.AddThemeStyleboxOverride("fill", redFill);
+			_healthBar.AddThemeStyleboxOverride("background", redBg);
+		}
+
+		if (_postureBar != null)
+		{
+			_postureBar.MaxValue = 100f;
+			_postureBar.Value    = 0f;
+
+			var postureFill = new StyleBoxFlat { BgColor = new Color(0.9f, 0.7f, 0.1f) };
+			var postureBg   = new StyleBoxFlat { BgColor = new Color(0.2f, 0.15f, 0.0f) };
+			_postureBar.AddThemeStyleboxOverride("fill", postureFill);
+			_postureBar.AddThemeStyleboxOverride("background", postureBg);
+		}
 
 		if (_enemyPostureBar != null)
 		{
 			_enemyPostureBar.MaxValue = 100f;
 			_enemyPostureBar.Value    = 0f;
 		}
-
-		// Colores
-		var redFill = new StyleBoxFlat();
-		redFill.BgColor = new Color(0.85f, 0.1f, 0.1f);
-		_healthBar.AddThemeStyleboxOverride("fill", redFill);
-
-		var redBg = new StyleBoxFlat();
-		redBg.BgColor = new Color(0.2f, 0.0f, 0.0f);
-		_healthBar.AddThemeStyleboxOverride("background", redBg);
-
-		var postureFill = new StyleBoxFlat();
-		postureFill.BgColor = new Color(0.9f, 0.7f, 0.1f);
-		_postureBar.AddThemeStyleboxOverride("fill", postureFill);
-
-		var postureBg = new StyleBoxFlat();
-		postureBg.BgColor = new Color(0.2f, 0.15f, 0.0f);
-		_postureBar.AddThemeStyleboxOverride("background", postureBg);
 
 		CallDeferred(MethodName.ConnectToGameNodes);
 	}
@@ -66,16 +72,41 @@ public partial class HUD : Control
 
 		if (_player != null)
 		{
-			_player.Health.HealthChanged   += OnPlayerHealthChanged;
-			_player.Posture.PostureChanged += OnPlayerPostureChanged;
-			_healthBar.MaxValue = _player.Health.MaxHealth;
-			_healthBar.Value    = _player.Health.CurrentHealth;
+			if (_healthBar != null)
+			{
+				_player.Health.HealthChanged += OnPlayerHealthChanged;
+				_healthBar.MaxValue = _player.Health.MaxHealth;
+				_healthBar.Value    = _player.Health.CurrentHealth;
+			}
+			if (_postureBar != null)
+			{
+				_player.Posture.PostureChanged += OnPlayerPostureChanged;
+				_postureBar.MaxValue = _player.Posture.MaxPosture;
+				_postureBar.Value    = _player.Posture.CurrentPosture;
+			}
 		}
 
 		if (_enemy != null)
 		{
 			_enemy.Posture.PostureChanged += OnEnemyPostureChanged;
 			_enemy.Posture.PostureBroken  += OnEnemyPostureBroken;
+		}
+	}
+
+	public override void _ExitTree()
+	{
+		if (_player != null)
+		{
+			if (_healthBar != null && _player.Health != null)
+				_player.Health.HealthChanged -= OnPlayerHealthChanged;
+			if (_postureBar != null && _player.Posture != null)
+				_player.Posture.PostureChanged -= OnPlayerPostureChanged;
+		}
+
+		if (_enemy != null && _enemy.Posture != null)
+		{
+			_enemy.Posture.PostureChanged -= OnEnemyPostureChanged;
+			_enemy.Posture.PostureBroken  -= OnEnemyPostureBroken;
 		}
 	}
 
@@ -106,12 +137,14 @@ public partial class HUD : Control
 
 	private void OnPlayerHealthChanged(float current, float max)
 	{
+		if (_healthBar == null) return;
 		_healthBar.MaxValue = max;
 		_healthBar.Value    = current;
 	}
 
 	private void OnPlayerPostureChanged(float current, float max)
 	{
+		if (_postureBar == null) return;
 		_postureBar.MaxValue = max;
 		_postureBar.Value    = current;
 	}

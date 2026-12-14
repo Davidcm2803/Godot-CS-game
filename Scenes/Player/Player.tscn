@@ -537,7 +537,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_lw74r")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Attack",
 "speed": 10.0
 }, {
@@ -581,7 +581,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jh1yi")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"AttackB",
 "speed": 12.0
 }, {
@@ -652,7 +652,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_t8blf")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Dash",
 "speed": 30.0
 }, {
@@ -725,7 +725,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_43sfb")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Hurt",
 "speed": 16.0
 }, {
@@ -818,7 +818,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_j4mou")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"NormalAttack",
 "speed": 9.0
 }, {
@@ -885,7 +885,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y6piv")
 }],
-"loop": 1,
+"loop": 0,
 "name": &"Parry",
 "speed": 13.0
 }, {
@@ -929,29 +929,28 @@ size = Vector2(69.3125, 77.875)
 size = Vector2(217, 79.203125)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4wape"]
-size = Vector2(71, 78.921875)
+size = Vector2(94, 78.921875)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t26db"]
-size = Vector2(71, 78.5)
+size = Vector2(87, 78.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_i5acl"]
-size = Vector2(70, 78)
+size = Vector2(100, 78)
 
 [node name="Player" type="CharacterBody2D" unique_id=1865945000 groups=["player"]]
-position = Vector2(399, 15)
+collision_layer = 2
 script = ExtResource("1_ude3g")
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="." unique_id=1603831205]
-position = Vector2(34.75, 470)
+position = Vector2(-4.59375, -34)
 scale = Vector2(1.038, 1)
 sprite_frames = SubResource("SpriteFrames_fcbn2")
-animation = &"Idle"
-frame_progress = 0.9098324
+animation = &"NormalIdle"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=706464934]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1324121480]
-position = Vector2(39.34375, 465.0625)
+position = Vector2(0, -38.9375)
 shape = SubResource("RectangleShape2D_ude3g")
 
 [node name="HealthSystem" type="Node" parent="." unique_id=848578707]
@@ -961,33 +960,46 @@ script = ExtResource("1_ft8w5")
 script = ExtResource("2_h54ih")
 
 [node name="AttackHitbox" type="Area2D" parent="." unique_id=1691077320]
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
 script = ExtResource("9_ji083")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=1311570021]
-position = Vector2(39.5, 464.60156)
+position = Vector2(73.5, -39.39844)
 shape = SubResource("RectangleShape2D_jmcll")
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=1087208643]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
 script = ExtResource("10_0kmp4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=565720675]
-position = Vector2(40.5, 465.53906)
+position = Vector2(0, -38.46094)
 shape = SubResource("RectangleShape2D_4wape")
 
 [node name="ParryBox" type="Area2D" parent="." unique_id=24933229]
-position = Vector2(479, 432)
+collision_layer = 0
+collision_mask = 64
+monitoring = false
+monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ParryBox" unique_id=1622439877]
-position = Vector2(-439.5, 33.75)
+position = Vector2(10, -38.25)
 shape = SubResource("RectangleShape2D_t26db")
 
 [node name="AttackHitboxB" type="Area2D" parent="." unique_id=1052414385]
+collision_layer = 32
+collision_mask = 16
+monitoring = false
+monitorable = false
 script = ExtResource("9_ji083")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitboxB" unique_id=177807673]
-position = Vector2(39, 466)
+position = Vector2(40, -38.0625)
 shape = SubResource("RectangleShape2D_i5acl")
 
 [node name="ProjectileSpawn" type="Marker2D" parent="." unique_id=583152148]
-position = Vector2(128.75, 476)
-rotation = 4.205324
+position = Vector2(89.40625, -45)

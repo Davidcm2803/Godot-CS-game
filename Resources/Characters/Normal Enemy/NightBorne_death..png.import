@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct50rkhymbiit"
-path="res://.godot/imported/Biker_idle.png-7a1f4f39c680f0363238678c0b5534fa.ctex"
+uid="uid://bvs3kaexben1o"
+path="res://.godot/imported/NightBorne_death..png-c1daef29f8fbe871fdae353a9ef8fe08.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Characters/Biker_idle.png"
-dest_files=["res://.godot/imported/Biker_idle.png-7a1f4f39c680f0363238678c0b5534fa.ctex"]
+source_file="res://Resources/Characters/Normal Enemy/NightBorne_death..png"
+dest_files=["res://.godot/imported/NightBorne_death..png-c1daef29f8fbe871fdae353a9ef8fe08.ctex"]
 
 [params]
 

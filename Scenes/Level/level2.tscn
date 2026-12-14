@@ -47,6 +47,7 @@ debug_color = Color(0.5876768, 0.5455183, 0.1794259, 0.41960785)
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Ground" unique_id=1852362901]
 position = Vector2(-134.75, 166.75)
 shape = SubResource("RectangleShape2D_aui74")
+one_way_collision = true
 debug_color = Color(0.8446174, 0.30841833, 0.5718288, 0.41960785)
 
 [node name="Walls" type="Node2D" parent="." unique_id=1159597233]
@@ -70,25 +71,15 @@ debug_color = Color(0.5876768, 0.5455183, 0.1794259, 0.41960785)
 position = Vector2(-8, 10)
 
 [node name="Player" parent="." unique_id=758193243 instance=ExtResource("2_ttejv")]
-position = Vector2(-34, -16)
+position = Vector2(-300, 273)
 
 [node name="Enemy" parent="." unique_id=1382487889 instance=ExtResource("3_ctlrs")]
-position = Vector2(-43, 145)
+position = Vector2(5, 273)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=669090948]
 layer = 10
 
 [node name="Hud" parent="UI" unique_id=1675746715 instance=ExtResource("4_lrab5")]
-anchor_left = 0.44500002
-anchor_top = -0.43600002
-anchor_right = 0.44500002
-anchor_bottom = -0.43600002
-offset_left = -851.64
-offset_top = 220.52802
-offset_right = -724.64
-offset_bottom = 285.528
-layout_direction = 0
-metadata/_edit_use_anchors_ = true
 
 [node name="WorldBoundary" type="StaticBody2D" parent="." unique_id=1751845291]
 position = Vector2(-379, 34)
@@ -99,8 +90,12 @@ shape = SubResource("RectangleShape2D_if7go")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=991770922]
 position = Vector2(403, -42)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
 script = ExtResource("5_lbqse")
 TargetScenePath = "res://Scenes/Level/DemoLevel.tscn"
+TargetSpawnPoint = "SpawnRight"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1903738604]
 position = Vector2(-1034, 124)
@@ -108,4 +103,4 @@ shape = SubResource("RectangleShape2D_lfkbx")
 debug_color = Color(0.933397, 0.09598907, 0.59120697, 0.41960785)
 
 [node name="SpawnLeft" type="Marker2D" parent="." unique_id=1204155557]
-position = Vector2(-565, -238)
+position = Vector2(-525, 273)

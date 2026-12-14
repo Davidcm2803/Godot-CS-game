@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5wkj24ammo4h"
-path="res://.godot/imported/Biker_punch.png-7de17a3477df716edc6f051200830c97.ctex"
+uid="uid://iiqgqdwtba0n"
+path="res://.godot/imported/NightBorne_attack.png-30596bce4e729bfdb8f2a7f46c1f3dcf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Characters/Biker_punch.png"
-dest_files=["res://.godot/imported/Biker_punch.png-7de17a3477df716edc6f051200830c97.ctex"]
+source_file="res://Resources/Characters/Normal Enemy/NightBorne_attack.png"
+dest_files=["res://.godot/imported/NightBorne_attack.png-30596bce4e729bfdb8f2a7f46c1f3dcf.ctex"]
 
 [params]
 

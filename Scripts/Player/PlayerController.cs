@@ -45,6 +45,10 @@ public partial class PlayerController : CharacterBody2D
 	private Area2D           _parryBox;
 	private Marker2D         _projectileSpawn; // punto de spawn del proyectil punta de la espada
 
+	// Espeja hitboxes / parrybox / spawn del proyectil segun _facingDir.
+	// Todo se arma en el editor MIRANDO A LA DERECHA.
+	private readonly FacingMirror _facingMirror = new();
+
 	// Proyectil cargado una sola vez al inicio ajusta la ruta si cambias de carpeta
 	private static readonly PackedScene ProjectileScene =
 		GD.Load<PackedScene>("res://Scenes/Attacks/Projectile.tscn");
@@ -73,11 +77,18 @@ public partial class PlayerController : CharacterBody2D
 
 		_health.Died              += OnDied;
 		_hurtbox.HitReceived      += OnHitReceived;
+		_hurtbox.HitInterceptor    = InterceptHitForParry;
 		_parryBox.AreaEntered     += OnParryBoxAreaEntered;
 		_sprite.AnimationFinished += OnAnimationFinished;
 
 		_parryBox.Monitoring  = false;
 		_parryBox.Monitorable = false;
+
+		_facingMirror.TrackShapesOf(_attackHitbox);
+		_facingMirror.TrackShapesOf(_attackHitboxB);
+		_facingMirror.TrackShapesOf(_parryBox);
+		_facingMirror.Track(_projectileSpawn);
+		_facingMirror.Apply(_facingDir, force: true);
 
 		ApplyPendingSpawnPoint();
 
@@ -92,12 +103,15 @@ public partial class PlayerController : CharacterBody2D
 		string spawnName = SceneTransition.Instance.ConsumePendingSpawnPoint();
 		if (string.IsNullOrEmpty(spawnName)) return;
 
-		var spawn = GetTree().CurrentScene.FindChild(spawnName, recursive: true, owned: false) as Node2D;
+		// Owner = raiz del nivel donde esta instanciado el Player. Es mas
+		// confiable que CurrentScene durante un cambio de escena.
+		Node levelRoot = Owner ?? GetTree().CurrentScene;
+		var spawn = levelRoot?.FindChild(spawnName, recursive: true, owned: false) as Node2D;
 		if (spawn != null)
 		{
+			// El origen del Player esta en sus PIES: el Marker2D va sobre el suelo
 			GlobalPosition = spawn.GlobalPosition;
-			GD.Print($"[Player] Teletransportado a '{spawnName}' (path: {spawn.GetPath()}) en {GlobalPosition}");
-			GD.Print($"[Player] CurrentScene es: {GetTree().CurrentScene.Name} (path: {GetTree().CurrentScene.SceneFilePath})");
+			Velocity       = Vector2.Zero;
 		}
 		else
 			GD.PrintErr($"[Player] Spawn point '{spawnName}' no encontrado en la escena.");
@@ -107,7 +121,7 @@ public partial class PlayerController : CharacterBody2D
 	public override void _PhysicsProcess(double delta)
 	{
 		float dt = (float)delta;
-		GD.Print($"[Player] Pos={GlobalPosition} OnFloor={IsOnFloor()} VelY={Velocity.Y}");
+		//GD.Print($"[Player] Pos={GlobalPosition} OnFloor={IsOnFloor()} VelY={Velocity.Y}");
 
 		// congela todo durante el freeze de parry exitoso ni siquiera lee inputs
 		if (_hitFreezeTimer > 0f) { _hitFreezeTimer -= dt; return; }
@@ -166,6 +180,11 @@ public partial class PlayerController : CharacterBody2D
 			case State.Dashing:         StateDashing(dt);         break;
 			case State.Parrying:        StateParrying(dt);        break;
 			case State.Hurt:            StateHurt(dt);            break;
+			case State.Dead:
+				// muerto: sigue cayendo y se frena, pero no lee input
+				ApplyGravity(dt);
+				Velocity = new Vector2(Mathf.MoveToward(Velocity.X, 0, KnockbackForce * dt * 4), Velocity.Y);
+				break;
 		}
 
 		ApplySpriteOffset();
@@ -228,7 +247,28 @@ public partial class PlayerController : CharacterBody2D
 		_hurtTimer = 0;
 		_attackHitbox?.Deactivate();
 		_attackHitboxB?.Deactivate();
+		CancelSpecialStates();
 		ChangeState(State.Hurt);
+	}
+
+	/// <summary>
+	/// Limpia dash y parry si se interrumpen por un golpe o la muerte, para no
+	/// dejar la mascara de colision cambiada ni el ParryBox encendido.
+	/// </summary>
+	private void CancelSpecialStates()
+	{
+		if (_state == State.Dashing)
+		{
+			_dashTimer = 0;
+			EndDash();
+		}
+		if (_state == State.Parrying || _parryActive)
+		{
+			_parryActive = false;
+			_parryTimer  = 0;
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
+		}
 	}
 
 	/// <summary>La salud llego a cero desactiva hitboxes y pasa a Dead</summary>
@@ -236,7 +276,11 @@ public partial class PlayerController : CharacterBody2D
 	{
 		_attackHitbox?.Deactivate();
 		_attackHitboxB?.Deactivate();
-		_parryBox.Monitoring = false;
+		CancelSpecialStates();
+		// Died llega desde una señal de fisica: hay que usar SetDeferred
+		_parryActive = false;
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 		ChangeState(State.Dead);
 	}
 

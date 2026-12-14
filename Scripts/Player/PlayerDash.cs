@@ -16,9 +16,8 @@ public partial class PlayerController
 	[Export] public float DashDuration { get; set; } = 0.10f; // tiempo en cubrir esa distancia
 	[Export] public float DashCooldown { get; set; } = 1.0f;  // tiempo antes de poder volver a dashear
 	[Export] public float DashSpeed    { get; set; }          // se calcula solo en BeginDash no tocar a mano
-	// numero de capa fisica que usan los enemigos se apaga un instante durante
-	// el dash para poder atravesarlos de verdad y no quedar frenado como pared
-	[Export] public int DashEnemyCollisionLayer { get; set; } = 2;
+	// numero de capa fisica que usan los enemigos (layer 3 = EnemyBody)
+	[Export] public int DashEnemyCollisionLayer { get; set; } = 3;
 
 	private float _dashTimer;
 	private float _dashCdTimer;
@@ -38,8 +37,6 @@ public partial class PlayerController
 	{
 		Velocity    = new Vector2(_dashDirX * DashSpeed, 0f);
 		_dashTimer += dt;
-		GD.Print($"[Dash] timer={_dashTimer:F3} dur={DashDuration:F3} anim={_sprite.Animation} frame={_sprite.Frame}");
-
 
 		if (_dashTimer >= DashDuration)
 		{

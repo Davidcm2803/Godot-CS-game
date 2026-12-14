@@ -1,35 +1,58 @@
 using Godot;
 
 /// <summary>
-/// IA del enemigo (núcleo) maneja el ciclo de vida de Godot, las referencias
+/// IA del enemigo (núcleo). Maneja el ciclo de vida de Godot, las referencias
 /// a nodos, la máquina de estados central, el loop de física y la barra de
 /// vida flotante. El resto de la lógica vive repartida en los demás
 /// archivos parciales:
 ///   EnemyMovement.cs  -> Patrol / Idle / Chase, gravedad
 ///   EnemyCombat.cs    -> PreAttack / Attack / Hurt / Stunned, daño y muerte
 ///   EnemyDetection.cs -> detección del jugador por distancia (Aggro/Deaggro/Attack range)
-///   EnemyAnimator.cs  -> animación y orientación del sprite
+///   EnemyAnimator.cs  -> animación, escala y orientación del sprite
 ///
 /// Todos declaran "public partial class EnemyAI : CharacterBody2D" por lo
 /// que el compilador los une en un solo tipo: mismo nodo, mismas señales,
 /// mismos campos accesibles entre archivos.
+///
+/// HERENCIA: los campos que las subclases (EnemyFlying, EnemyRanged,
+/// EnemyBoss) puedan necesitar están marcados "protected" en vez de
+/// "private", y los métodos de comportamiento son "protected virtual" para
+/// poder hacer override sin reescribir todo el enemigo.
 /// </summary>
 public partial class EnemyAI : CharacterBody2D
 {
-	// Posición vertical de la barra de vida sobre la cabeza del enemigo
-	[Export] public float HealthBarOffsetY { get; set; } = -80f;
+	[ExportGroup("Datos del enemigo")]
+	// Recurso .tres con todos los valores balanceables (vida, velocidad,
+	// rangos, daño, tamaño en pantalla). Asigná uno distinto por tipo de
+	// enemigo (normal, volador, mago, jefe) sin tocar código.
+	[Export] public EnemyStats Stats { get; set; }
+
+	[ExportGroup("Debug")]
+	// Activa los GD.Print de diagnóstico repartidos en los archivos parciales.
+	// Dejalo en false para no ensuciar la consola en partidas normales.
+	[Export] public bool DebugLogs { get; set; } = false;
+
+	// Posición vertical de la barra de vida sobre la cabeza del enemigo (origen en pies)
+	[Export] public float HealthBarOffsetY { get; set; } = -105f;
 
 	public enum State { Patrol, Idle, Chase, PreAttack, Attack, Hurt, Stunned, Dead }
 
-	private State _state = State.Patrol;
-	public  State CurrentState => _state;
+	protected State _state = State.Patrol;
+	public State CurrentState => _state;
 
-	private AnimatedSprite2D _sprite;
-	private HealthSystem     _health;
-	private PostureSystem    _posture;
-	private Hitbox           _attackHitbox;
-	private Hurtbox          _hurtbox;
-	private ProgressBar      _healthBar;
+	// --- Referencias a nodos hijos (protected: las subclases pueden necesitarlas) ---
+	protected AnimatedSprite2D _sprite;
+	protected HealthSystem     _health;
+	protected PostureSystem    _posture;
+	protected Hitbox           _attackHitbox;
+	protected Hurtbox          _hurtbox;
+	private   ProgressBar      _healthBar; // solo se usa acá adentro, no hace falta exponerla
+
+	protected Vector2 _baseSpriteScale;
+	protected readonly FacingMirror _facingMirror = new();
+
+	protected System.Collections.Generic.Dictionary<string, float> _animScaleFactor = new();
+	protected const string ReferenceAnimation = "Idle";
 
 	public override void _Ready()
 	{
@@ -39,10 +62,19 @@ public partial class EnemyAI : CharacterBody2D
 		_attackHitbox = GetNodeOrNull<Hitbox>("AttackHitbox");
 		_hurtbox      = GetNodeOrNull<Hurtbox>("Hurtbox");
 
-		if (_attackHitbox == null) GD.PrintErr("[Enemy] AttackHitbox sin script");
-		if (_hurtbox      == null) GD.PrintErr("[Enemy] Hurtbox sin script");
+		_facingMirror.TrackShapesOf(_attackHitbox);
+		_facingMirror.TrackShapesOf(_hurtbox);
 
-		// Calcula la duración real del ataque desde la animación
+		// Aplica los valores del recurso EnemyStats a los campos exportados
+		// que viven en los otros archivos parciales (PatrolSpeed, ChaseSpeed,
+		// AggroRange, etc). Es parte de la misma clase gracias a "partial".
+		ApplyStats();
+
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] _Ready — MaxHealth={_health?.MaxHealth}");
+
+		// Calcula la duración real del ataque desde la animación, así no hay
+		// que ir a mano cada vez que cambia el sprite sheet.
 		var frames     = _sprite.SpriteFrames;
 		int frameCount = frames.GetFrameCount("Attack");
 		float fps      = (float)frames.GetAnimationSpeed("Attack");
@@ -53,13 +85,14 @@ public partial class EnemyAI : CharacterBody2D
 		// Busca la referencia al jugador por grupo, para la detección por distancia.
 		InitPlayerReference();
 
-		// IMPORTANTE: guarda el origen DESPUÉS de que el nodo esté colocado en la escena.
-		// CallDeferred garantiza que GlobalPosition ya tiene el valor final del editor.
+		// IMPORTANTE: guarda el origen DESPUÉS de que el nodo esté colocado en
+		// la escena. CallDeferred garantiza que GlobalPosition ya tiene el
+		// valor final del editor.
 		CallDeferred(MethodName.InitPatrolOrigin);
 
 		// Conecta señales
-		_health.Died           += OnDied;
-		_health.HealthChanged  += OnHealthChanged;
+		_health.Died          += OnDied;
+		_health.HealthChanged += OnHealthChanged;
 		if (_hurtbox != null)
 			_hurtbox.HitReceived += OnHitReceived;
 		_posture.PostureBroken   += OnPostureBroken;
@@ -84,10 +117,46 @@ public partial class EnemyAI : CharacterBody2D
 
 		// Empieza quieto — el delay evita que salga corriendo al primer frame
 		_startDelayTimer = StartDelay;
+		_startReady       = false;
 		_sprite.Play("Idle");
 
+		// El tamaño en pantalla se calcula DESPUÉS de aplicar Stats, porque
+		// depende de Stats.TargetHeightPixels.
+		ComputeAnimationScales();
+
 		// Aplica el flip inicial de sprite y zonas según _facingDir de arranque
+		_facingMirror.Apply(_facingDir, force: true);
 		UpdateSpriteFacing();
+	}
+
+	// Copia los valores del recurso EnemyStats a los campos de esta instancia.
+	// Si no se asignó ningún Stats en el editor, se quedan los defaults
+	// exportados en cada archivo parcial (útil mientras se prueba sin recurso,
+	// pero avisa por consola para que no se te pase sin querer).
+	protected virtual void ApplyStats()
+	{
+		if (Stats == null)
+		{
+			GD.PrintErr($"[EnemyAI] '{Name}' no tiene un EnemyStats asignado — usando valores por defecto del editor.");
+			return;
+		}
+
+		_health.MaxHealth = Stats.MaxHealth;
+		_health.ResetHealth();
+
+		PatrolSpeed  = Stats.PatrolSpeed;
+		ChaseSpeed   = Stats.ChaseSpeed;
+
+		AggroRange   = Stats.AggroRange;
+		DeaggroRange = Stats.DeaggroRange;
+		AttackRange  = Stats.AttackRange;
+
+		AttackDamage   = Stats.AttackDamage;
+		AttackCooldown = Stats.AttackCooldown;
+		KnockbackForce = Stats.KnockbackForce;
+
+		if (_attackHitbox != null)
+			_attackHitbox.Damage = AttackDamage;
 	}
 
 	// Mantiene la barra de vida centrada sobre el enemigo cada frame
@@ -103,13 +172,17 @@ public partial class EnemyAI : CharacterBody2D
 		if (_state == State.Attack)
 			_attackFinished = true;
 
-		// Cuando la animación de muerte termina, el enemigo queda congelado en el último frame
-		// No hace nada más — el nodo puede borrarse desde el exterior si se desea
+		// Cuando la animación de muerte termina, el enemigo queda congelado
+		// en el último frame. Si querés que el nodo desaparezca (loot, fade
+		// out, etc.) hacelo desde afuera escuchando HealthSystem.Died.
 	}
 
 	// Actualiza la barra de vida cuando el enemigo recibe daño
 	private void OnHealthChanged(float current, float max)
 	{
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] HealthChanged: {current}/{max}");
+
 		if (_healthBar != null)
 		{
 			_healthBar.MaxValue = max;
@@ -124,10 +197,16 @@ public partial class EnemyAI : CharacterBody2D
 
 		float dt = (float)delta;
 
-		// Delay inicial: el enemigo espera quieto antes de empezar a patrullar
+		// Delay inicial: el enemigo espera quieto antes de empezar a patrullar.
+		// BUGFIX: antes este timer bajaba pero nunca ponía _startReady en true,
+		// así que el enemigo se quedaba congelado para siempre. Ahora sí se
+		// habilita cuando el timer llega a cero.
 		if (!_startReady)
 		{
 			_startDelayTimer -= dt;
+			if (_startDelayTimer <= 0f)
+				_startReady = true;
+
 			ApplyGravity(dt);
 			MoveAndSlide();
 			return;
@@ -154,9 +233,11 @@ public partial class EnemyAI : CharacterBody2D
 	}
 
 	// Cambia el estado y resetea el flag de animación terminada
-	private void ChangeState(State next)
+	protected void ChangeState(State next)
 	{
 		if (_state == next) return;
+		if (DebugLogs)
+			GD.Print($"[EnemyAI] Estado: {_state} -> {next}");
 		if (next != State.Attack) _attackFinished = false;
 		_state = next;
 		UpdateAnimation();

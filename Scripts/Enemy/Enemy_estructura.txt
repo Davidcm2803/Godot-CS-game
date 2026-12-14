@@ -1,0 +1,83 @@
+ESTRUCTURA DEL SISTEMA "ENEMY"
+=============================================
+
+1) ÁRBOL DE NODOS (Scenes/Enemy/Enemy.tscn)
+--------------------------------------------
+Enemy (CharacterBody2D)                  <- script: EnemyAI.cs
+├── AnimatedSprite (AnimatedSprite2D)    <- SpriteFrames con 5 animaciones:
+│                                            Attack, Death, Hurt, Idle, Running
+├── AnimationPlayer                      <- existe en la escena, sin clips propios
+│                                            (el sprite se controla por code, no por AnimationPlayer)
+├── CollisionShape2D                     <- colisión física del CharacterBody2D
+├── HealthSystem (Node)                  <- script: HealthSystem.cs
+├── PostureSystem (Node)                 <- script: PostureSystem.cs
+├── AttackHitbox (Area2D)                <- script: Hitbox.cs   (OwnerTag = "enemy")
+│   └── CollisionShape2D
+├── Hurtbox (Area2D)                     <- script: Hurtbox.cs  (OwnerTag = "enemy")
+│   └── CollisionShape2D
+└── PatrolArea (Marker2D)                <- punto de referencia para el patrullaje
+
+2) CÓDIGO: EnemyAI.cs dividido en partial classes
+--------------------------------------------------
+Todas declaran: public partial class EnemyAI : CharacterBody2D
+El compilador las une en un solo tipo (mismos campos, mismas señales).
+
+  EnemyAI.cs         (núcleo)
+    - _Ready(): busca nodos hijos, aplica EnemyStats, conecta señales
+    - Máquina de estados central: State { Patrol, Idle, Chase, PreAttack,
+      Attack, Hurt, Stunned, Dead }
+    - _PhysicsProcess(): delay inicial, cooldown de ataque, detección,
+      switch de estados, gravedad, MoveAndSlide()
+    - ChangeState(): cambia _state y llama a UpdateAnimation()
+    - Barra de vida flotante (ProgressBar creado a mano, sin escena propia)
+    - Exponen: Health, Posture
+
+  EnemyMovement.cs    (no visto en este chat todavía)
+    - Lógica de Patrol / Idle / Chase
+    - Gravedad (ApplyGravity)
+    - Probablemente: PatrolSpeed, ChaseSpeed, StartDelay, InitPatrolOrigin()
+
+  EnemyCombat.cs      (no visto en este chat todavía)
+    - PreAttack / Attack / Hurt / Stunned
+    - Daño, muerte (OnDied), knockback
+    - Probablemente: AttackDamage, AttackCooldown, KnockbackForce,
+      AttackDuration, _attackFinished, _attackCdTimer
+
+  EnemyDetection.cs   (no visto en este chat todavía)
+    - UpdateDetection(): detecta al jugador por distancia
+    - AggroRange / DeaggroRange / AttackRange
+    - InitPlayerReference(), _playerInSight, _playerInRange
+
+  EnemyAnimator.cs    (visto en este chat)
+    - UpdateAnimation(): elige el clip según _state y corrige la escala
+    - UpdateSpriteFacing(): flip horizontal + reubica Hitbox/Hurtbox
+    - ComputeAnimationScales(): calcula _baseSpriteScale y _animScaleFactor
+      para que todas las animaciones midan lo mismo en pantalla, usando
+      Attack como animación de referencia (ReferenceAnimation)
+
+3) RECURSOS Y SISTEMAS DE APOYO
+---------------------------------
+  EnemyStats.cs (Resource, [GlobalClass])
+    - .tres asignable por instancia: TargetHeightPixels, MaxHealth,
+      PatrolSpeed, ChaseSpeed, AggroRange, DeaggroRange, AttackRange,
+      AttackDamage, AttackCooldown, KnockbackForce
+    - Permite tener distintos "tipos" de enemigo sin tocar código
+
+  HealthSystem.cs (Node, en Scripts/Systems)
+    - MaxHealth, señales Died / HealthChanged
+
+  PostureSystem.cs (Node, en Scripts/Systems)
+    - señales PostureBroken / PostureRestored (sistema de "stagger")
+
+  Hitbox.cs / Hurtbox.cs (Area2D, en Scripts/Combat)
+    - Hitbox: zona que hace daño (AttackHitbox)
+    - Hurtbox: zona que recibe daño, señal HitReceived
+
+4) SUBCLASES DE ENEMYAI (en Scripts/Enemy, no vistas en este chat)
+---------------------------------------------------------------------
+  EnemyBoss.cs, EnemyFlying.cs, EnemyRanged.cs
+    - Heredan de EnemyAI, hacen override de los métodos "protected virtual"
+      (ApplyStats, UpdateAnimation, UpdateSpriteFacing, ComputeAnimationScales,
+      y los State*() que vivan en Movement/Combat/Detection)
+
+

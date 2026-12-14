@@ -104,6 +104,7 @@ public partial class PlayerController
 			_facingDir = (int)axis;
 			if (_sprite != null)
 				_sprite.FlipH = axis < 0;
+			_facingMirror.Apply(_facingDir);
 		}
 
 		return axis;

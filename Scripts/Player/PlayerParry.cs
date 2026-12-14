@@ -40,17 +40,17 @@ public partial class PlayerController
 		// abre la ventana de parry en frame 4
 		if (_parryTimer >= ParryWindowStart && _parryTimer < ParryWindowEnd && !_parryActive)
 		{
-			_parryActive          = true;
-			_parryBox.Monitoring  = true;
-			_parryBox.Monitorable = true;
+			_parryActive = true;
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  true);
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, true);
 		}
 
 		// cierra la ventana de parry en frame 8 recuperacion
 		if (_parryTimer >= ParryWindowEnd && _parryActive)
 		{
-			_parryActive          = false;
-			_parryBox.Monitoring  = false;
-			_parryBox.Monitorable = false;
+			_parryActive = false;
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
+			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 		}
 
 		// termina el estado al completar los 9 frames
@@ -102,11 +102,37 @@ public partial class PlayerController
 		if (area is not Hitbox enemyHitbox) return;
 		if (enemyHitbox.OwnerTag == "player") return;
 
-		var posture = enemyHitbox.GetParent().GetNodeOrNull<PostureSystem>("PostureSystem");
-		posture?.AddParryPostureDamage(ParryPostureDmg);
-		enemyHitbox.Deactivate();
+		ExecuteParry(enemyHitbox);
+	}
+
+	/// <summary>
+	/// Hook llamado por Hurtbox.ReceiveHit antes de aplicar daño.
+	/// Evita que un golpe entre al Hurtbox en el mismo frame en que ParryBox
+	/// esta activo (race condition de orden de señales de fisica).
+	/// </summary>
+	private bool InterceptHitForParry(Hitbox source)
+	{
+		if (!_parryActive) return false;
+		ExecuteParry(source);
+		return true;
+	}
+
+	private void ExecuteParry(Hitbox enemyHitbox)
+	{
+		_parryActive = false;
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
+		_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
+
+		if (enemyHitbox != null)
+		{
+			var posture = enemyHitbox.GetParent()?.GetNodeOrNull<PostureSystem>("PostureSystem");
+			posture?.AddParryPostureDamage(ParryPostureDmg);
+			enemyHitbox.Deactivate();
+		}
+
 		_hurtbox.SetInvincible(0.3f);
 		_hitFreezeTimer = ParryFreezeTime;
-		_sprite.Play("NormalIdle");
+		_parryTimer     = 0f;
+		ChangeState(State.Idle);
 	}
 }

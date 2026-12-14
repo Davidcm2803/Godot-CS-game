@@ -146,15 +146,17 @@ public partial class PlayerController
 		AttackHitStart = AttackDuration - (frameDuration * 2f);
 		AttackHitEnd   = AttackDuration - (frameDuration * 0.5f);
 
-		// dispara proyectil desde el Marker2D o desde offset fijo como fallback
+		// dispara proyectil desde el Marker2D o desde offset fijo como fallback.
+		// IMPORTANTE: AddChild ANTES de asignar GlobalPosition, si no cuando la
+		// escena padre tiene position != (0,0) (ej. level2) se desplaza mal.
 		if (ProjectileScene != null)
 		{
-			var projectile            = ProjectileScene.Instantiate<Projectile>();
-			projectile.Direction      = _facingDir;
+			var projectile       = ProjectileScene.Instantiate<Projectile>();
+			projectile.Direction = _facingDir;
+			GetParent().AddChild(projectile);
 			projectile.GlobalPosition = _projectileSpawn != null
 				? _projectileSpawn.GlobalPosition
-				: GlobalPosition + new Vector2(_facingDir * 30f, -10f);
-			GetParent().AddChild(projectile);
+				: GlobalPosition + new Vector2(_facingDir * 45f, -45f);
 		}
 
 		ChangeState(State.Attacking);
@@ -172,6 +174,11 @@ public partial class PlayerController
 		int frameCount  = frames.GetFrameCount("AttackB");
 		float fps       = (float)frames.GetAnimationSpeed("AttackB");
 		AttackBDuration = fps > 0f ? frameCount / fps : 0.35f;
+
+		float frameDuration = fps > 0f ? 1f / fps : 0.08f;
+		AttackBHitStart = AttackBDuration * 0.35f;
+		AttackBHitEnd   = AttackBDuration - (frameDuration * 1.5f);
+
 		ChangeState(State.AttackingB);
 	}
 

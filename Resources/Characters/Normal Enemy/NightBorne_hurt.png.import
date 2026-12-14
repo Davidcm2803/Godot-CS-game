@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bveby1jw3rbkw"
-path="res://.godot/imported/Biker_run.png-11e05c94a55c4dcd7bfa4cac261d0d3b.ctex"
+uid="uid://bddbml71677au"
+path="res://.godot/imported/NightBorne_hurt.png-d7581d4b2e24738f923cc02c1cf70d47.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Characters/Biker_run.png"
-dest_files=["res://.godot/imported/Biker_run.png-11e05c94a55c4dcd7bfa4cac261d0d3b.ctex"]
+source_file="res://Resources/Characters/Normal Enemy/NightBorne_hurt.png"
+dest_files=["res://.godot/imported/NightBorne_hurt.png-d7581d4b2e24738f923cc02c1cf70d47.ctex"]
 
 [params]
 
