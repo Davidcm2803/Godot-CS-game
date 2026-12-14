@@ -16,11 +16,14 @@ public partial class PlayerController
 	[Export] public float AttackHitStart { get; set; } = 0.08f;
 	[Export] public float AttackHitEnd   { get; set; } = 0.25f;
 
-	// ATTACKB cuerpo a cuerpo hitbox corta
-	[ExportGroup("Combat - AttackB (cuerpo a cuerpo)")]
-	[Export] public float AttackBDuration { get; set; } = 0.35f;
-	[Export] public float AttackBHitStart { get; set; } = 0.08f;
-	[Export] public float AttackBHitEnd   { get; set; } = 0.25f;
+	// ATTACKB cuerpo a cuerpo (clic derecho): jala al enemigo al lado opuesto y lo empuja (no jefes)
+	[ExportGroup("Combat - AttackB (cuerpo a cuerpo / jalón)")]
+	[Export] public float AttackBDuration         { get; set; } = 0.35f;
+	[Export] public float AttackBHitStart         { get; set; } = 0.08f;
+	[Export] public float AttackBHitEnd           { get; set; } = 0.25f;
+	[Export] public float AttackBPullBehindOffset { get; set; } = 85f;
+	[Export] public float AttackBPullDuration     { get; set; } = 0.16f;
+	[Export] public float AttackBPushSpeed        { get; set; } = 260f;
 
 	// NORMALATTACK ataque basico comparte hitbox corta con AttackB
 	[ExportGroup("Combat - NormalAttack")]
@@ -56,6 +59,12 @@ public partial class PlayerController
 		if (_attackTimer >= AttackHitEnd)
 			_attackHitbox?.Deactivate();
 
+		if (TryCancelAttackOnWallImpact())
+		{
+			_attackTimer = 0;
+			return;
+		}
+
 		if (_attackFinished || _attackTimer >= AttackDuration)
 		{
 			_attackTimer    = 0;
@@ -84,6 +93,12 @@ public partial class PlayerController
 			_attackHitboxB?.Activate();
 		if (_attackBTimer >= AttackBHitEnd)
 			_attackHitboxB?.Deactivate();
+
+		if (TryCancelAttackOnWallImpact())
+		{
+			_attackBTimer = 0;
+			return;
+		}
 
 		if (_attackFinished || _attackBTimer >= AttackBDuration)
 		{
@@ -115,6 +130,12 @@ public partial class PlayerController
 		if (_normalAttackTimer >= NormalAttackHitEnd)
 			_attackHitboxB?.Deactivate();
 
+		if (TryCancelAttackOnWallImpact())
+		{
+			_normalAttackTimer = 0;
+			return;
+		}
+
 		if (_attackFinished || _normalAttackTimer >= NormalAttackDuration)
 		{
 			_normalAttackTimer = 0;
@@ -122,6 +143,53 @@ public partial class PlayerController
 			_attackHitboxB?.Deactivate();
 			ChangeState(IsOnFloor() ? State.Idle : State.Falling);
 		}
+	}
+
+	/// <summary>
+	/// Si el jugador golpea contra una pared o estructura lateral mirando hacia ella,
+	/// cancela la animación de ataque limpiamente (rebote metálico sutil).
+	/// </summary>
+	private bool TryCancelAttackOnWallImpact()
+	{
+		if (!IsOnWall()) return false;
+		Vector2 wallNormal = GetWallNormal();
+		// Solo cancela si está mirando hacia la pared/borde (normal opuesta a _facingDir)
+		if (wallNormal.X * _facingDir >= -0.5f) return false;
+
+		_attackFinished = false;
+		_attackHitbox?.Deactivate();
+		_attackHitboxB?.Deactivate();
+		Velocity = new Vector2(-_facingDir * 70f, Velocity.Y);
+
+		if (_sprite != null)
+		{
+			_sprite.Modulate = new Color(1.35f, 1.35f, 1.45f, 1f);
+			var tw = CreateTween();
+			tw.TweenProperty(_sprite, "modulate", Colors.White, 0.12f);
+		}
+
+		ChangeState(IsOnFloor() ? State.Idle : State.Falling);
+		return true;
+	}
+
+	/// <summary>
+	/// Cuando el ataque de Clic Derecho (AttackB) conecta con un enemigo común,
+	/// lo jala hacia el lado opuesto de donde mira el jugador y lo empuja.
+	/// No aplica para jefes ni para NormalAttack (E / aire).
+	/// </summary>
+	private void OnAttackBHitLanded(Hurtbox target)
+	{
+		if (_state != State.AttackingB) return;
+		if (target?.GetParent() is not EnemyAI enemy) return;
+		if (!enemy.CanBePulled || enemy.CurrentState == EnemyAI.State.Dead) return;
+
+		enemy.PullAndTossBehind(
+			GlobalPosition,
+			_facingDir,
+			AttackBPullBehindOffset,
+			AttackBPushSpeed,
+			AttackBPullDuration
+		);
 	}
 
 	// INICIO DE ACCIONES

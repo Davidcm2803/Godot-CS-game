@@ -25,10 +25,13 @@ public partial class Projectile : Area2D
 	// Dirección de viaje: 1 = derecha, -1 = izquierda (la setea quien dispara)
 	public float Direction { get; set; } = 1f;
 
+	public bool IsDeflected => _dead;
+
 	private Vector2          _velocity;
 	private float            _timer            = 0f;
 	private float            _distanceTraveled = 0f;
 	private bool             _dead             = false;
+	private bool             _bouncingAway     = false;
 	private AnimatedSprite2D _animSprite;
 	private Sprite2D         _staticSprite;
 
@@ -57,8 +60,17 @@ public partial class Projectile : Area2D
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (_dead) return;
 		float dt = (float)delta;
+
+		if (_bouncingAway)
+		{
+			_velocity.Y += 720f * dt;
+			Position    += _velocity * dt;
+			Rotation    += (-Direction) * 14f * dt;
+			return;
+		}
+
+		if (_dead) return;
 
 		if (ArcGravity != 0f)
 			_velocity.Y += ArcGravity * dt;
@@ -91,6 +103,28 @@ public partial class Projectile : Area2D
 		if (body.IsInGroup(OwnerTag)) return;   // ignora al dueño
 		if (body.IsInGroup("platform")) return; // atraviesa plataformas saltables
 		Destroy();
+	}
+
+	/// <summary>
+	/// Llamado por PlayerParry al desviar un proyectil enemigo.
+	/// Desactiva colisiones al instante (no daña ni paraliza al arquero) y lo hace
+	/// rebotar con destello dorado antes de desaparecer.
+	/// </summary>
+	public void Deflect()
+	{
+		if (_dead) return;
+		_dead         = true;
+		_bouncingAway = true;
+
+		SetDeferred(Area2D.PropertyName.Monitoring,  false);
+		SetDeferred(Area2D.PropertyName.Monitorable, false);
+
+		_velocity = new Vector2(-Direction * Mathf.Max(Speed * 0.55f, 180f), -220f);
+		Modulate  = new Color(1.8f, 1.55f, 0.7f, 1f);
+
+		var tw = CreateTween();
+		tw.TweenProperty(this, "modulate:a", 0f, 0.24f);
+		tw.TweenCallback(Callable.From(QueueFree));
 	}
 
 	private void Destroy()

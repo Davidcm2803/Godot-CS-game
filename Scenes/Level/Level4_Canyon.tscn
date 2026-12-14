@@ -134,7 +134,7 @@ shape = SubResource("Rect_ground")
 
 [node name="G_0" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(0, 602)
+position = Vector2(0, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -143,7 +143,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_1" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(48, 602)
+position = Vector2(48, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -152,7 +152,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_2" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(96, 602)
+position = Vector2(96, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -161,7 +161,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_3" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(144, 602)
+position = Vector2(144, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -170,7 +170,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_4" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(192, 602)
+position = Vector2(192, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -179,7 +179,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_5" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(240, 602)
+position = Vector2(240, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -188,7 +188,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_6" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(288, 602)
+position = Vector2(288, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -197,7 +197,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_7" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(336, 602)
+position = Vector2(336, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -206,7 +206,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_8" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(384, 602)
+position = Vector2(384, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -215,7 +215,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_9" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(432, 602)
+position = Vector2(432, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -224,7 +224,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_10" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(480, 602)
+position = Vector2(480, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -233,7 +233,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_11" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(528, 602)
+position = Vector2(528, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -242,7 +242,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_12" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(576, 602)
+position = Vector2(576, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -251,7 +251,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_13" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(624, 602)
+position = Vector2(624, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -260,7 +260,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_14" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(672, 602)
+position = Vector2(672, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -269,7 +269,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_15" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(720, 602)
+position = Vector2(720, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -278,7 +278,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_16" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(768, 602)
+position = Vector2(768, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -287,7 +287,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_17" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(816, 602)
+position = Vector2(816, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -296,7 +296,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_18" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(864, 602)
+position = Vector2(864, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -305,7 +305,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_19" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(912, 602)
+position = Vector2(912, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -314,7 +314,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_20" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(960, 602)
+position = Vector2(960, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -323,7 +323,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_21" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1008, 602)
+position = Vector2(1008, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -332,7 +332,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_22" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1056, 602)
+position = Vector2(1056, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -341,7 +341,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_23" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1104, 602)
+position = Vector2(1104, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -350,7 +350,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_24" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1152, 602)
+position = Vector2(1152, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -359,7 +359,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_25" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1200, 602)
+position = Vector2(1200, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -368,7 +368,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_26" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1248, 602)
+position = Vector2(1248, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -377,7 +377,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_27" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1296, 602)
+position = Vector2(1296, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -386,7 +386,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_28" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1344, 602)
+position = Vector2(1344, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -395,7 +395,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_29" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1392, 602)
+position = Vector2(1392, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -404,7 +404,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_30" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1440, 602)
+position = Vector2(1440, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -413,7 +413,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_31" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1488, 602)
+position = Vector2(1488, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -422,7 +422,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_32" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1536, 602)
+position = Vector2(1536, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -431,7 +431,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_33" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1584, 602)
+position = Vector2(1584, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -440,7 +440,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_34" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1632, 602)
+position = Vector2(1632, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -449,7 +449,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_35" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1680, 602)
+position = Vector2(1680, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -458,7 +458,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_36" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1728, 602)
+position = Vector2(1728, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -467,7 +467,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_37" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1776, 602)
+position = Vector2(1776, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -476,7 +476,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_38" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1824, 602)
+position = Vector2(1824, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -485,7 +485,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_39" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1872, 602)
+position = Vector2(1872, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -494,7 +494,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_40" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1920, 602)
+position = Vector2(1920, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -503,7 +503,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_41" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(1968, 602)
+position = Vector2(1968, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -512,7 +512,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_42" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2016, 602)
+position = Vector2(2016, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -521,7 +521,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_43" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2064, 602)
+position = Vector2(2064, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -530,7 +530,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_44" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2112, 602)
+position = Vector2(2112, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -539,7 +539,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_45" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2160, 602)
+position = Vector2(2160, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -548,7 +548,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_46" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2208, 602)
+position = Vector2(2208, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -557,7 +557,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_47" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2256, 602)
+position = Vector2(2256, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -566,7 +566,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_48" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2304, 602)
+position = Vector2(2304, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -575,7 +575,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_49" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2352, 602)
+position = Vector2(2352, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -584,7 +584,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_50" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2400, 602)
+position = Vector2(2400, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -593,7 +593,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_51" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2448, 602)
+position = Vector2(2448, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -602,7 +602,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_52" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2496, 602)
+position = Vector2(2496, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -611,7 +611,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_53" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2544, 602)
+position = Vector2(2544, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -620,7 +620,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_54" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2592, 602)
+position = Vector2(2592, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -629,7 +629,7 @@ region_rect = Rect2(48, 0, 16, 19)
 
 [node name="G_55" type="Sprite2D" parent="Ground"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(2640, 602)
+position = Vector2(2640, 599)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -648,7 +648,7 @@ one_way_collision = true
 
 [node name="T_0" type="Sprite2D" parent="Platforms/Canyon_Left1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-72.0, -9)
+position = Vector2(-72.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -657,7 +657,7 @@ region_rect = Rect2(208, 0, 16, 19)
 
 [node name="T_1" type="Sprite2D" parent="Platforms/Canyon_Left1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-24.0, -9)
+position = Vector2(-24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -666,7 +666,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_2" type="Sprite2D" parent="Platforms/Canyon_Left1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(24.0, -9)
+position = Vector2(24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -683,7 +683,7 @@ one_way_collision = true
 
 [node name="T_0" type="Sprite2D" parent="Platforms/Canyon_Left2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-72.0, -9)
+position = Vector2(-72.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -692,7 +692,7 @@ region_rect = Rect2(208, 0, 16, 19)
 
 [node name="T_1" type="Sprite2D" parent="Platforms/Canyon_Left2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-24.0, -9)
+position = Vector2(-24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -701,7 +701,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_2" type="Sprite2D" parent="Platforms/Canyon_Left2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(24.0, -9)
+position = Vector2(24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -718,7 +718,7 @@ one_way_collision = true
 
 [node name="T_0" type="Sprite2D" parent="Platforms/Canyon_High"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-96.0, -9)
+position = Vector2(-96.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -727,7 +727,7 @@ region_rect = Rect2(208, 0, 16, 19)
 
 [node name="T_1" type="Sprite2D" parent="Platforms/Canyon_High"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-48.0, -9)
+position = Vector2(-48.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -736,7 +736,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_2" type="Sprite2D" parent="Platforms/Canyon_High"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(0.0, -9)
+position = Vector2(0.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -745,7 +745,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_3" type="Sprite2D" parent="Platforms/Canyon_High"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(48.0, -9)
+position = Vector2(48.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -762,7 +762,7 @@ one_way_collision = true
 
 [node name="T_0" type="Sprite2D" parent="Platforms/Canyon_Right1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-72.0, -9)
+position = Vector2(-72.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -771,7 +771,7 @@ region_rect = Rect2(208, 0, 16, 19)
 
 [node name="T_1" type="Sprite2D" parent="Platforms/Canyon_Right1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-24.0, -9)
+position = Vector2(-24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -780,7 +780,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_2" type="Sprite2D" parent="Platforms/Canyon_Right1"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(24.0, -9)
+position = Vector2(24.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -797,7 +797,7 @@ one_way_collision = true
 
 [node name="T_0" type="Sprite2D" parent="Platforms/Canyon_Right2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-96.0, -9)
+position = Vector2(-96.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -806,7 +806,7 @@ region_rect = Rect2(208, 0, 16, 19)
 
 [node name="T_1" type="Sprite2D" parent="Platforms/Canyon_Right2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(-48.0, -9)
+position = Vector2(-48.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -815,7 +815,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_2" type="Sprite2D" parent="Platforms/Canyon_Right2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(0.0, -9)
+position = Vector2(0.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false
@@ -824,7 +824,7 @@ region_rect = Rect2(224, 0, 16, 19)
 
 [node name="T_3" type="Sprite2D" parent="Platforms/Canyon_Right2"]
 modulate = Color(1.0, 0.76, 0.62, 1)
-position = Vector2(48.0, -9)
+position = Vector2(48.0, -12)
 scale = Vector2(3.0, 3.0)
 texture = ExtResource("12_tiles")
 centered = false

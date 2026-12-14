@@ -60,123 +60,63 @@ region = Rect2(640, 0, 128, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_0"]
 atlas = ExtResource("7_tex")
-region = Rect2(0, 0, 128, 128)
+region = Rect2(0, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_1"]
 atlas = ExtResource("7_tex")
-region = Rect2(128, 0, 128, 128)
+region = Rect2(256, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_2"]
 atlas = ExtResource("7_tex")
-region = Rect2(256, 0, 128, 128)
+region = Rect2(512, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_3"]
 atlas = ExtResource("7_tex")
-region = Rect2(384, 0, 128, 128)
+region = Rect2(768, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_4"]
 atlas = ExtResource("7_tex")
-region = Rect2(512, 0, 128, 128)
+region = Rect2(1024, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_5"]
 atlas = ExtResource("7_tex")
-region = Rect2(640, 0, 128, 128)
+region = Rect2(1280, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_6"]
 atlas = ExtResource("7_tex")
-region = Rect2(768, 0, 128, 128)
+region = Rect2(1536, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_7"]
 atlas = ExtResource("7_tex")
-region = Rect2(896, 0, 128, 128)
+region = Rect2(1792, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_8"]
 atlas = ExtResource("7_tex")
-region = Rect2(1024, 0, 128, 128)
+region = Rect2(2048, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_9"]
 atlas = ExtResource("7_tex")
-region = Rect2(1152, 0, 128, 128)
+region = Rect2(2304, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_10"]
 atlas = ExtResource("7_tex")
-region = Rect2(1280, 0, 128, 128)
+region = Rect2(2560, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_11"]
 atlas = ExtResource("7_tex")
-region = Rect2(1408, 0, 128, 128)
+region = Rect2(2816, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_12"]
 atlas = ExtResource("7_tex")
-region = Rect2(1536, 0, 128, 128)
+region = Rect2(3072, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_13"]
 atlas = ExtResource("7_tex")
-region = Rect2(1664, 0, 128, 128)
+region = Rect2(3328, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_14"]
 atlas = ExtResource("7_tex")
-region = Rect2(1792, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_15"]
-atlas = ExtResource("7_tex")
-region = Rect2(1920, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_16"]
-atlas = ExtResource("7_tex")
-region = Rect2(2048, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_17"]
-atlas = ExtResource("7_tex")
-region = Rect2(2176, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_18"]
-atlas = ExtResource("7_tex")
-region = Rect2(2304, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_19"]
-atlas = ExtResource("7_tex")
-region = Rect2(2432, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_20"]
-atlas = ExtResource("7_tex")
-region = Rect2(2560, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_21"]
-atlas = ExtResource("7_tex")
-region = Rect2(2688, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_22"]
-atlas = ExtResource("7_tex")
-region = Rect2(2816, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_23"]
-atlas = ExtResource("7_tex")
-region = Rect2(2944, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_24"]
-atlas = ExtResource("7_tex")
-region = Rect2(3072, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_25"]
-atlas = ExtResource("7_tex")
-region = Rect2(3200, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_26"]
-atlas = ExtResource("7_tex")
-region = Rect2(3328, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_27"]
-atlas = ExtResource("7_tex")
-region = Rect2(3456, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_28"]
-atlas = ExtResource("7_tex")
-region = Rect2(3584, 0, 128, 128)
-
-[sub_resource type="AtlasTexture" id="Atlas_Attack_29"]
-atlas = ExtResource("7_tex")
-region = Rect2(3712, 0, 128, 128)
+region = Rect2(3584, 0, 256, 128)
 
 [sub_resource type="AtlasTexture" id="Atlas_Hurt_0"]
 atlas = ExtResource("8_tex")
@@ -319,55 +259,10 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("Atlas_Attack_14")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_15")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_16")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_17")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_18")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_19")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_20")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_21")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_22")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_23")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_24")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_25")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_26")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_27")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_28")
-}, {
-"duration": 1.0,
-"texture": SubResource("Atlas_Attack_29")
 }],
 "loop": 0,
 "name": &"Attack",
-"speed": 22.0
+"speed": 14.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -420,7 +315,7 @@ animations = [{
 size = Vector2(58, 92)
 
 [sub_resource type="RectangleShape2D" id="Rect_atk"]
-size = Vector2(96, 80)
+size = Vector2(128, 80)
 
 [sub_resource type="RectangleShape2D" id="Rect_hurt"]
 size = Vector2(68, 96)
@@ -428,16 +323,26 @@ size = Vector2(68, 96)
 [node name="EnemyArchDemon" type="CharacterBody2D" groups=["enemy"]]
 collision_layer = 4
 script = ExtResource("1_script")
+PatrolRadiusX = 160.0
+PatrolRadiusY = 95.0
+MinHeightAbove = 140.0
+MaxHeightBelow = 160.0
+CanEvade = true
+EvadeSpeed = 290.0
+EvadeCooldown = 2.8
 DefaultTargetHeightPixels = 104.0
 HealthBarOffsetY = -116.0
-PatrolSpeed = 70.0
-ChaseSpeed = 140.0
+PatrolSpeed = 80.0
+ChaseSpeed = 155.0
+MinPlayerSpacingX = 0.0
 AggroRange = 360.0
 DeaggroRange = 460.0
-AttackRange = 115.0
+AttackRange = 140.0
 AttackDamage = 16.0
-AttackHitStart = 0.55
-AttackHitEnd = 0.95
+AttackHitStartFrame = 7
+AttackHitEndFrame = 11
+AttackHitStart = 0.50
+AttackHitEnd = 0.85
 AttackCooldown = 1.0
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="."]
@@ -468,7 +373,7 @@ PostureDamage = 15.0
 OwnerTag = "enemy"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
-position = Vector2(54, -46.0)
+position = Vector2(70, -46.0)
 shape = SubResource("Rect_atk")
 
 [node name="Hurtbox" type="Area2D" parent="."]

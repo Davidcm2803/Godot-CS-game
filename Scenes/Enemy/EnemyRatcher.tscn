@@ -326,18 +326,18 @@ size = Vector2(54, 68)
 collision_layer = 4
 script = ExtResource("1_script")
 ProjectileScene = ExtResource("11_arrow")
-MinDistance = 120.0
+MinDistance = 145.0
 DefaultTargetHeightPixels = 68.0
 HealthBarOffsetY = -84.0
-PatrolSpeed = 80.0
-ChaseSpeed = 140.0
-AggroRange = 360.0
-DeaggroRange = 460.0
-AttackRange = 280.0
-AttackDamage = 10.0
+PatrolSpeed = 52.0
+ChaseSpeed = 95.0
+AggroRange = 480.0
+DeaggroRange = 580.0
+AttackRange = 380.0
+AttackDamage = 11.0
 AttackHitStart = 0.50
 AttackHitEnd = 0.65
-AttackCooldown = 1.6
+AttackCooldown = 1.7
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="."]
 centered = false

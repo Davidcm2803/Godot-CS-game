@@ -34,9 +34,9 @@ public partial class EnemyAI
 	// Altura objetivo en píxeles cuando el enemigo no tiene un EnemyStats asignado
 	// (el jugador mide ~77px en Idle, así que 80px los deja parejos).
 	[Export] public float DefaultTargetHeightPixels { get; set; } = 80f;
-	// Corrección manual GLOBAL por si querés subir o bajar unos píxeles los pies.
-	// Positivo baja el sprite, negativo lo sube.
-	[Export] public float GroundOffsetPixels { get; set; } = 0f;
+	// Corrección manual GLOBAL para plantar los pies exactamente sobre la superficie
+	// del pasto/piedra (igual que el jugador en Y = +2). Positivo baja, negativo sube.
+	[Export] public float GroundOffsetPixels { get; set; } = 2f;
 
 	// BottomRow de cada frame de la animación "Death" para evitar que frames
 	// posteriores (ej. explosión de NightBorne o caída del Bat) se hundan bajo el piso.
@@ -67,7 +67,8 @@ public partial class EnemyAI
 		string anim = _state switch
 		{
 			State.Attack                 => "Attack",
-			State.Patrol or State.Chase  => Mathf.Abs(Velocity.X) > 5f ? "Running" : "Idle",
+			State.Patrol or State.Chase  => IsMovingForAnimation() ? "Running" : "Idle",
+			State.Evade                  => "Running",
 			State.Dead                   => "Death",
 			State.Hurt or State.Stunned  => "Hurt",
 			_                            => "Idle"
@@ -75,11 +76,34 @@ public partial class EnemyAI
 
 		if (_sprite.Animation != anim)
 		{
+			// IMPORTANTE en Godot 4: Play(anim) NO resetea Frame a 0 automáticamente al cambiar
+			// de animación (solo recorta al máximo de la nueva). Resetear Frame=0 evita que
+			// "Attack" arranque en el frame 5..11 heredado de Idle/Running y dispare el hitbox antes!
+			_sprite.Frame         = 0;
+			_sprite.FrameProgress = 0f;
 			_sprite.Play(anim);
 			if (_baseSpriteScale != Vector2.Zero)
 				_sprite.Scale = _baseSpriteScale;
 			UpdateSpriteFacing(anim);
 		}
+	}
+
+	/// <summary>
+	/// Fuerza el reinicio desde el frame 0 de una animación no cíclica (Attack, Hurt, Death),
+	/// incluso si el sprite ya la tenía seleccionada.
+	/// </summary>
+	protected void RestartAnimationFromZero(string anim)
+	{
+		if (_sprite == null || _sprite.SpriteFrames == null || !_sprite.SpriteFrames.HasAnimation(anim))
+			return;
+		_sprite.Stop();
+		_sprite.Animation     = anim;
+		_sprite.Frame         = 0;
+		_sprite.FrameProgress = 0f;
+		_sprite.Play(anim);
+		if (_baseSpriteScale != Vector2.Zero)
+			_sprite.Scale = _baseSpriteScale;
+		UpdateSpriteFacing(anim);
 	}
 
 	// Voltea el sprite según la dirección de movimiento, reubica las zonas

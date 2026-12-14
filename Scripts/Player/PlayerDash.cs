@@ -25,8 +25,10 @@ public partial class PlayerController
 		Velocity    = new Vector2(_dashDirX * DashSpeed, 0f);
 		_dashTimer += dt;
 
-		// Si choca contra una pared sólida, frena el dash al instante
-		if (_dashTimer >= DashDuration || IsOnWall())
+		// Solo frena por pared si choca DE FRENTE en la dirección del dash
+		// (despegarse de una pared a tu espalda ya no corta el dash en el frame 1)
+		bool hitFrontWall = IsOnWall() && (GetWallNormal().X * _dashDirX < -0.5f);
+		if (_dashTimer >= DashDuration || hitFrontWall)
 		{
 			_dashTimer = 0f;
 			EndDash();

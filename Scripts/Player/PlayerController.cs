@@ -30,8 +30,8 @@ public partial class PlayerController : CharacterBody2D
 
 	// DANIO RECIBIDO knockback y duracion del stun al ser golpeado
 	[ExportGroup("Hurt")]
-	[Export] public float HurtDuration   { get; set; } = 0.40f;
-	[Export] public float KnockbackForce { get; set; } = 220f;
+	[Export] public float HurtDuration   { get; set; } = 0.28f;
+	[Export] public float KnockbackForce { get; set; } = 135f;
 
 	// ESTADOS todas las maquinas de estado del jugador viven aca
 	public enum State
@@ -93,6 +93,8 @@ public partial class PlayerController : CharacterBody2D
 		_hurtbox.HitInterceptor    = InterceptHitForParry;
 		_parryBox.AreaEntered     += OnParryBoxAreaEntered;
 		_sprite.AnimationFinished += OnAnimationFinished;
+		if (_attackHitboxB != null)
+			_attackHitboxB.HitLanded += OnAttackBHitLanded;
 
 		_parryBox.Monitoring  = false;
 		_parryBox.Monitorable = false;
@@ -160,25 +162,26 @@ public partial class PlayerController : CharacterBody2D
 		if (_parryCdTimer > 0f) _parryCdTimer -= dt;
 		if (_dashCdTimer  > 0f) _dashCdTimer  -= dt;
 
-		// parry global (tecla Q): usable al instante en el suelo incluso cancelando ataque
-		bool canParry = _state != State.Dead     &&
-						_state != State.Hurt     &&
-						_state != State.Dashing  &&
-						_state != State.Parrying &&
-						_parryCdTimer <= 0f      &&
+		// parry global (tecla Q): usable al instante en el suelo incluso cancelando ataque o encadenando parry
+		bool canParry = _state != State.Dead    &&
+						_state != State.Hurt    &&
+						_state != State.Dashing &&
+						(_state != State.Parrying || _parrySucceeded) &&
+						_parryCdTimer <= 0f     &&
 						IsOnFloor();
 		if (canParry && Input.IsActionJustPressed("parry_"))
 		{ BeginParry(); ApplySpriteOffset(); MoveAndSlide(); return; }
 
 		// inputs de ataque se leen antes del switch para capturar clicks
-		// en cualquier estado suelo o aire sin perder ninguno
+		// en cualquier estado suelo o aire sin perder ninguno.
+		// Tras un parry exitoso (_parrySucceeded) se puede contraatacar al instante!
 		bool canAttack = _state != State.Attacking       &&
 						 _state != State.AttackingB       &&
 						 _state != State.NormalAttacking  &&
 						 _state != State.Hurt             &&
 						 _state != State.Dead             &&
 						 _state != State.Dashing          &&
-						 _state != State.Parrying;
+						 (_state != State.Parrying || _parrySucceeded);
 
 		// en el aire cualquier ataque Attack o AttackB se convierte en
 		// NormalAttack misma animacion siempre sin importar que boton se uso.
@@ -286,7 +289,7 @@ public partial class PlayerController : CharacterBody2D
 		// Breve invencibilidad post-golpe para evitar morir en 2 frames por enemigos superpuestos
 		_hurtbox?.SetInvincible(0.55f);
 		float dir  = GlobalPosition.X < hitPos.X ? -1 : 1;
-		Velocity   = new Vector2(dir * KnockbackForce, -80);
+		Velocity   = new Vector2(dir * KnockbackForce, -35);
 		_hurtTimer = 0;
 		_attackHitbox?.Deactivate();
 		_attackHitboxB?.Deactivate();
@@ -307,8 +310,9 @@ public partial class PlayerController : CharacterBody2D
 		}
 		if (_state == State.Parrying || _parryActive)
 		{
-			_parryActive = false;
-			_parryTimer  = 0;
+			_parryActive    = false;
+			_parrySucceeded = false;
+			_parryTimer     = 0;
 			_parryBox.SetDeferred(Area2D.PropertyName.Monitoring,  false);
 			_parryBox.SetDeferred(Area2D.PropertyName.Monitorable, false);
 		}
@@ -337,12 +341,35 @@ public partial class PlayerController : CharacterBody2D
 
 	// HELPERS
 
-	/// <summary>Cambia estado y actualiza animacion</summary>
+	/// <summary>Cambia estado limpiando flags/hitboxes del estado saliente y actualiza animacion</summary>
 	private void ChangeState(State next)
 	{
+		// State.Dead es estrictamente terminal
+		if (_state == State.Dead) return;
 		if (_state == next) return;
-		if (_state == State.Parrying && _sprite != null)
-			_sprite.SpeedScale = 1.0f;
+
+		if (_state == State.Parrying)
+		{
+			_parryActive    = false;
+			_parrySucceeded = false;
+			_parryFollowup  = 0f;
+			_parryBox?.SetDeferred(Area2D.PropertyName.Monitoring,  false);
+			_parryBox?.SetDeferred(Area2D.PropertyName.Monitorable, false);
+			if (_sprite != null)
+				_sprite.SpeedScale = 1.0f;
+		}
+		else if (_state == State.Attacking || _state == State.AttackingB || _state == State.NormalAttacking)
+		{
+			_attackFinished = false;
+			_attackHitbox?.Deactivate();
+			_attackHitboxB?.Deactivate();
+		}
+		else if (_state == State.Dashing)
+		{
+			_dashTimer = 0f;
+			EndDash();
+		}
+
 		_state = next;
 		UpdateAnimation();
 	}

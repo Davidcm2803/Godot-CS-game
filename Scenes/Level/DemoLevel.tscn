@@ -29,7 +29,7 @@ size = Vector2(79, 288)
 [node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=452822506]
 
 [node name="Background" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer" unique_id=1479573011]
-position = Vector2(-9, 24)
+position = Vector2(-9, 18)
 scale = Vector2(0.63, 0.63)
 texture = ExtResource("1_82rjm")
 

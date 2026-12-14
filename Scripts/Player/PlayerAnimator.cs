@@ -19,16 +19,16 @@ public partial class PlayerController
 	// usando LeftFacingExtraOffsetX ajusta estos valores en el Inspector
 	// hasta que todas las animaciones queden alineadas entre si
 	[ExportGroup("Sprite Offsets (por animación, mirando derecha)")]
-	[Export] public Vector2 OffsetIdle         { get; set; } = new Vector2(-1f, 0f);
-	[Export] public Vector2 OffsetRunning      { get; set; } = new Vector2(-1f, -4f);
+	[Export] public Vector2 OffsetIdle         { get; set; } = new Vector2(-1f, 0.6f);
+	[Export] public Vector2 OffsetRunning      { get; set; } = new Vector2(-1f, -2.4f);
 	[Export] public Vector2 OffsetJump         { get; set; } = new Vector2(-1f, -5f);
-	[Export] public Vector2 OffsetAttack       { get; set; } = new Vector2(-1f, 1f);
-	[Export] public Vector2 OffsetAttackB      { get; set; } = new Vector2(-1f, -10f);
-	[Export] public Vector2 OffsetNormalAttack { get; set; } = new Vector2(-1f, -3f);
-	[Export] public Vector2 OffsetDash         { get; set; } = new Vector2(-1f, 0f);
-	[Export] public Vector2 OffsetParry        { get; set; } = new Vector2(-1f, -5f);
-	[Export] public Vector2 OffsetHurt         { get; set; } = new Vector2(-1f, 0f);
-	[Export] public Vector2 OffsetDeath        { get; set; } = new Vector2(-1f, 0f);
+	[Export] public Vector2 OffsetAttack       { get; set; } = new Vector2(-1f, 2.3f);
+	[Export] public Vector2 OffsetAttackB      { get; set; } = new Vector2(-1f, -8.7f);
+	[Export] public Vector2 OffsetNormalAttack { get; set; } = new Vector2(-1f, -1.0f);
+	[Export] public Vector2 OffsetDash         { get; set; } = new Vector2(-1f, 2.0f);
+	[Export] public Vector2 OffsetParry        { get; set; } = new Vector2(-1f, -4.3f);
+	[Export] public Vector2 OffsetHurt         { get; set; } = new Vector2(-1f, 0.0f);
+	[Export] public Vector2 OffsetDeath        { get; set; } = new Vector2(-1f, 6.6f);
 	[Export] public float OffsetAttackForwardPush  { get; set; } = 50f; // ataques click izquierdo y derecho
 	[Export] public float OffsetAttackBForwardPush { get; set; } = 30f;
 	// cuanto se le suma al offset X cuando el personaje mira a la izquierda
@@ -63,6 +63,8 @@ public partial class PlayerController
 
 		if (_sprite.Animation != anim)
 		{
+			_sprite.Frame         = 0;
+			_sprite.FrameProgress = 0f;
 			_sprite.Play(anim);
 
 			// escala por animacion base NormalIdle

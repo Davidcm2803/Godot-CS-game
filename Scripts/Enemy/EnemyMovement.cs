@@ -35,6 +35,26 @@ public partial class EnemyAI
 	protected int   _facingDir     = -1;
 	protected int   _patrolDir     =  1;
 	protected float _patrolOriginX =  0f;
+	protected float _facingFlipCd  =  0f; // cooldown anti-espejo para nunca parpadear izq/der
+	protected bool  _chaseHolding  = false; // histéresis de parada para evitar vibrar bajo plataformas o al borde del rango
+
+	/// <summary>
+	/// Gira al enemigo hacia targetX solo si supera la zona muerta y
+	/// ya pasó el cooldown de giro, eliminando el efecto espejo al perseguir.
+	/// </summary>
+	protected void SetFacingToward(float targetX, bool ignoreCooldown = false, float deadzone = 36f)
+	{
+		float dx = targetX - GlobalPosition.X;
+		if (Mathf.Abs(dx) < deadzone) return;
+
+		int desired = dx > 0f ? 1 : -1;
+		if (desired == _facingDir) return;
+		if (!ignoreCooldown && _facingFlipCd > 0f) return;
+
+		_facingDir    = desired;
+		_facingFlipCd = 0.28f;
+		UpdateSpriteFacing();
+	}
 
 	// Guarda la posición real del nodo como centro de patrulla — se llama
 	// diferido desde _Ready (ver EnemyAI.cs) para asegurar que GlobalPosition
@@ -104,13 +124,12 @@ public partial class EnemyAI
 		// Perdió de vista al jugador — vuelve a patrullar
 		if (_player == null || !_playerInSight) { ChangeState(State.Patrol); return; }
 
-		// En rango de ataque — se frena, se orienta y ataca
+		// En rango de ataque — se frena a buena distancia (sin encimarse), se orienta y ataca
 		if (_playerInRange)
 		{
-			Velocity = new Vector2(0f, Velocity.Y);
-			float dirX = _player.GlobalPosition.X - GlobalPosition.X;
-			_facingDir = dirX > 0 ? 1 : -1;
-			UpdateSpriteFacing();
+			_chaseHolding = true;
+			Velocity      = new Vector2(0f, Velocity.Y);
+			SetFacingToward(_player.GlobalPosition.X);
 
 			// Ataca apenas el cooldown lo permite
 			if (_attackCdTimer <= 0f)
@@ -119,25 +138,33 @@ public partial class EnemyAI
 			return;
 		}
 
-		// Fuera de rango — corre hacia el jugador a velocidad completa desde el primer frame.
-		// Zona muerta horizontal: si el jugador está justo encima (ej. en una plataforma),
-		// se detiene en vez de girar izq/der 60 veces por segundo ("efecto espejo").
-		float chaseDir = _player.GlobalPosition.X - GlobalPosition.X;
-		if (Mathf.Abs(chaseDir) < 16f)
+		// Si el jugador está en una plataforma arriba o ya estamos a la distancia mínima de combate,
+		// usamos histéresis amplia para esperar quieto en Idle sin oscilar izq/der.
+		float chaseDir    = _player.GlobalPosition.X - GlobalPosition.X;
+		float absDx       = Mathf.Abs(chaseDir);
+		bool  playerAbove = _player.GlobalPosition.Y < GlobalPosition.Y - 65f;
+
+		float stopDist   = playerAbove ? 88f : Mathf.Max(MinPlayerSpacingX, 72f);
+		float resumeDist = stopDist + (playerAbove ? 34f : 20f);
+
+		if (absDx <= stopDist)
+			_chaseHolding = true;
+		else if (absDx >= resumeDist)
+			_chaseHolding = false;
+
+		if (_chaseHolding)
 		{
-			Velocity = new Vector2(0f, Velocity.Y);
+			Velocity = new Vector2(Mathf.MoveToward(Velocity.X, 0f, ChaseSpeed * dt * 10f), Velocity.Y);
+			SetFacingToward(_player.GlobalPosition.X, deadzone: playerAbove ? 64f : 36f);
 			return;
 		}
-		_facingDir = chaseDir > 0 ? 1 : -1;
 
-		// Bonus de velocidad cuanto más cerca está — cierre de distancia explosivo,
-		// no una persecución pareja tipo "trote".
-		float distance   = Mathf.Abs(chaseDir);
-		float closeBoost = Mathf.Clamp(1f - (distance / AggroRange), 0f, 1f); // 0 lejos -> 1 cerca
-		float speed      = ChaseSpeed * (1f + closeBoost * 0.5f); // hasta +50% al estar cerca
+		SetFacingToward(_player.GlobalPosition.X, deadzone: playerAbove ? 64f : 36f);
+
+		float closeBoost = Mathf.Clamp(1f - (absDx / Mathf.Max(AggroRange, 1f)), 0f, 1f);
+		float speed      = ChaseSpeed * (1f + closeBoost * 0.45f);
 
 		Velocity = new Vector2(_facingDir * speed, Velocity.Y);
-		UpdateSpriteFacing();
 	}
 
 	// Gravedad estándar, con velocidad de caída limitada. EnemyFlying la

@@ -69,10 +69,6 @@ public partial class PlayerController
 	{
 		float dir = GetMoveInput();
 
-		// parry solo en suelo y con cooldown disponible tecla Q accion "parry_"
-		if (Input.IsActionJustPressed("parry_") && _parryCdTimer <= 0 && IsOnFloor())
-		{ BeginParry(); return true; }
-
 		if (Input.IsActionJustPressed("Jump") && IsOnFloor())
 		{
 			Velocity = new Vector2(Velocity.X, JumpForce);

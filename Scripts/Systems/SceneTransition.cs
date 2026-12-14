@@ -30,6 +30,7 @@ public partial class SceneTransition : Node
 	public string CheckpointNodeName  { get; private set; } = "CheckpointFlame";
 
 	public bool IsTransitioning { get; private set; } = false;
+	public string CurrentScenePath { get; private set; } = "";
 
 	// Overlay global de transición / pantalla de carga (CanvasLayer 100)
 	private CanvasLayer _overlayLayer;
@@ -49,13 +50,39 @@ public partial class SceneTransition : Node
 
 	public override void _Ready()
 	{
-		Instance    = this;
-		ProcessMode = ProcessModeEnum.Always;
+		Instance         = this;
+		ProcessMode      = ProcessModeEnum.Always;
+		CurrentScenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
 
 		// Checkpoint inicial disponible desde el arranque
 		DiscoverCheckpoint("Valle de Cascadas", "res://Scenes/Level/DemoLevel.tscn", "CheckpointFlame");
 
 		BuildOverlayUI();
+	}
+
+	/// <summary>
+	/// Devuelve la ruta res:// del nivel al que pertenece `node`.
+	/// Funciona incluso durante _Ready() tras ChangeSceneToFile(), cuando
+	/// GetTree().CurrentScene todavía es null en Godot 4.
+	/// </summary>
+	public static string GetLevelScenePath(Node node)
+	{
+		if (node == null) return Instance?.CurrentScenePath ?? "";
+
+		if (node.Owner != null && !string.IsNullOrEmpty(node.Owner.SceneFilePath))
+			return node.Owner.SceneFilePath;
+
+		Window root = node.GetTree()?.Root;
+		Node cursor = node;
+		while (cursor != null && cursor.GetParent() != null && cursor.GetParent() != root)
+			cursor = cursor.GetParent();
+		if (cursor != null && !string.IsNullOrEmpty(cursor.SceneFilePath))
+			return cursor.SceneFilePath;
+
+		string cur = node.GetTree()?.CurrentScene?.SceneFilePath;
+		if (!string.IsNullOrEmpty(cur)) return cur;
+
+		return Instance?.CurrentScenePath ?? "";
 	}
 
 	private void BuildOverlayUI()
@@ -106,6 +133,7 @@ public partial class SceneTransition : Node
 	public void ChangeScene(string scenePath, string spawnPointName)
 	{
 		if (IsTransitioning) return;
+		CurrentScenePath  = scenePath;
 		PendingSpawnPoint = spawnPointName;
 		GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, scenePath);
 	}
@@ -227,6 +255,7 @@ public partial class SceneTransition : Node
 		// 4) Recarga / cambio de escena en negro
 		tw.TweenCallback(Callable.From(() =>
 		{
+			CurrentScenePath = targetScenePath;
 			GetTree().Paused = false;
 			GetTree().ChangeSceneToFile(targetScenePath);
 		}));

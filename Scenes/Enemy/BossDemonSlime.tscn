@@ -475,12 +475,17 @@ ChaseSpeed = 125.0
 PatrolRange = 200.0
 AggroRange = 950.0
 DeaggroRange = 1300.0
-AttackRange = 175.0
+AttackRange = 198.0
 AttackDamage = 25.0
+AttackHitStartFrame = 9
+AttackHitEndFrame = 11
+PreAttackDuration = 0.2
+ParryStunDuration = 1.05
 AttackHitStart = 0.58
 AttackHitEnd = 0.92
 AttackCooldown = 1.15
 KnockbackForce = 70.0
+MinPlayerSpacingX = 118.0
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="."]
 centered = false

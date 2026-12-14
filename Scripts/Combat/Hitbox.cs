@@ -30,6 +30,9 @@ public partial class Hitbox : Area2D
 	// Hurtboxes ya golpeados en esta activacion: un ataque = un golpe por objetivo
 	private readonly HashSet<ulong> _alreadyHit = new();
 
+	// Se dispara justo después de que un golpe conecta de verdad sobre un Hurtbox enemigo
+	public event System.Action<Hurtbox> HitLanded;
+
 	public bool IsActive => _active;
 
 	public override void _Ready()
@@ -50,7 +53,9 @@ public partial class Hitbox : Area2D
 		_alreadyHit.Add(id);
 
 		if (DebugLogs) GD.Print($"[Hitbox:{OwnerTag}] GOLPE a {hurtbox.GetParent()?.Name}");
-		hurtbox.ReceiveHit(Damage, PostureDamage, GlobalPosition, this);
+		bool landed = hurtbox.ReceiveHit(Damage, PostureDamage, GlobalPosition, this);
+		if (landed)
+			HitLanded?.Invoke(hurtbox);
 	}
 
 	/// <summary>

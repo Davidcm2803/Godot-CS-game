@@ -14,11 +14,11 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
   - `Scenes/UI/HUD.tscn`, `Scenes/UI/PauseMenu.tscn`
 - `Scripts/` — Código C# (`.cs`), organizado por dominio:
   - `Scripts/Player/` — `PlayerController` dividido en *partial classes*: `PlayerController.cs` (núcleo/estados), `PlayerMovement.cs`, `PlayerCombat.cs`, `PlayerDash.cs`, `PlayerParry.cs`, `PlayerAnimator.cs`.
-  - `Scripts/Enemy/` — `EnemyAI` dividido en *partial classes*: `EnemyAI.cs` (núcleo), `EnemyMovement.cs`, `EnemyCombat.cs`, `EnemyDetection.cs`, `EnemyAnimator.cs`; subclases `EnemyBoss.cs`, `EnemyFlying.cs`, `EnemyRanged.cs`; recurso `EnemyStats.cs` (`[GlobalClass]`).
+  - `Scripts/Enemy/` — `EnemyAI` dividido en *partial classes*: `EnemyAI.cs` (núcleo), `EnemyMovement.cs`, `EnemyCombat.cs`, `EnemyDetection.cs`, `EnemyAnimator.cs`; subclases POO `EnemyAssassin.cs` (NightBorne ninja), `EnemyBrute.cs` (Guard/Elite pesados con super-armor), `EnemyFlying.cs` (Bat/ArchDemon vuelo 2D libre + esquiva), `EnemyRanged.cs` (Ratcher arquero), `EnemyBoss.cs` (Demon Slime); recurso `EnemyStats.cs` (`[GlobalClass]`).
   - `Scripts/Combat/` — `Hitbox.cs`, `Hurtbox.cs`, `Projectile.cs`, `FacingMirror.cs`.
   - `Scripts/Systems/` — `HealthSystem.cs`, `PostureSystem.cs`, `HealthBar.cs`, `SceneTransition.cs` (Autoload singleton).
-  - `Scripts/Level/` — `LevelExit.cs`, `LevelCamera.cs`.
-  - `Scripts/UI/` — `HUD.cs`, `PauseMenu.cs`.
+  - `Scripts/Level/` — `LevelExit.cs`, `LevelCamera.cs`, `Checkpoint.cs`.
+  - `Scripts/UI/` — `HUD.cs`, `PauseMenu.cs`, `DeathMenu.cs`, `Minimap.cs`.
 - `Resources/` — Sprites, fondos y UI (pixel art). **No modificar ni borrar sin permiso.**
 - `addons/` — Plugins de terceros (GitPlugin). **No tocar.**
 

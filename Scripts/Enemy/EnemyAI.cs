@@ -35,10 +35,17 @@ public partial class EnemyAI : CharacterBody2D
 	// Posición vertical de la barra de vida sobre la cabeza del enemigo (origen en pies)
 	[Export] public float HealthBarOffsetY { get; set; } = -105f;
 
-	public enum State { Patrol, Idle, Chase, PreAttack, Attack, Hurt, Stunned, Dead }
+	public enum State { Patrol, Idle, Chase, PreAttack, Attack, Evade, Hurt, Stunned, Dead }
 
 	protected State _state = State.Patrol;
 	public State CurrentState => _state;
+
+	// Seguridad de muerte: evita dobles tweens y garantiza QueueFree aunque falle AnimationFinished
+	protected bool  _deathFadeStarted    = false;
+	protected float _deathFailsafeTimer  = 0f;
+
+	// Solo los enemigos comunes pueden ser jalados/cambiados de lado con AttackB (no los jefes)
+	public virtual bool CanBePulled => true;
 
 	// --- Referencias a nodos hijos (protected: las subclases pueden necesitarlas) ---
 	protected AnimatedSprite2D _sprite;
@@ -46,6 +53,7 @@ public partial class EnemyAI : CharacterBody2D
 	protected PostureSystem    _posture;
 	protected Hitbox           _attackHitbox;
 	protected Hurtbox          _hurtbox;
+	protected CollisionShape2D _bodyCollision;
 	protected ProgressBar      _healthBar;
 
 	protected Vector2 _baseSpriteScale;
@@ -67,8 +75,9 @@ public partial class EnemyAI : CharacterBody2D
 		_sprite       = GetNode<AnimatedSprite2D>("AnimatedSprite");
 		_health       = GetNode<HealthSystem>("HealthSystem");
 		_posture      = GetNode<PostureSystem>("PostureSystem");
-		_attackHitbox = GetNodeOrNull<Hitbox>("AttackHitbox");
-		_hurtbox      = GetNodeOrNull<Hurtbox>("Hurtbox");
+		_attackHitbox  = GetNodeOrNull<Hitbox>("AttackHitbox");
+		_hurtbox       = GetNodeOrNull<Hurtbox>("Hurtbox");
+		_bodyCollision = GetNodeOrNull<CollisionShape2D>("CollisionShape2D");
 
 		_facingMirror.TrackShapesOf(_attackHitbox);
 		_facingMirror.TrackShapesOf(_hurtbox);
@@ -179,7 +188,24 @@ public partial class EnemyAI : CharacterBody2D
 	{
 		// Mantiene los frames de Death anclados sobre el piso (sin hundirse)
 		if (_state == State.Dead)
+		{
 			UpdateSpriteFacing("Death");
+			return;
+		}
+
+		// Sincroniza el hitbox de ataque al milisegundo exacto del cambio de frame
+		if (_state == State.Attack)
+			UpdateAttackHitboxWindow();
+	}
+
+	protected void StartDeathFadeAndFree()
+	{
+		if (_deathFadeStarted) return;
+		_deathFadeStarted = true;
+		float fadeTime = this is EnemyBoss ? 0.65f : 0.25f;
+		var tw = CreateTween();
+		tw.TweenProperty(this, "modulate:a", 0f, fadeTime);
+		tw.TweenCallback(Callable.From(QueueFree));
 	}
 
 	// Se dispara cuando la animación sin loop termina
@@ -191,12 +217,7 @@ public partial class EnemyAI : CharacterBody2D
 		// Al terminar la animación de muerte, desvanece y elimina el nodo para
 		// que no queden píxeles sueltos ni colisiones residuales en el nivel.
 		if (_state == State.Dead)
-		{
-			float fadeTime = this is EnemyBoss ? 0.65f : 0.25f;
-			var tw = CreateTween();
-			tw.TweenProperty(this, "modulate:a", 0f, fadeTime);
-			tw.TweenCallback(Callable.From(QueueFree));
-		}
+			StartDeathFadeAndFree();
 	}
 
 	// Actualiza la barra de vida cuando el enemigo recibe daño
@@ -214,8 +235,17 @@ public partial class EnemyAI : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
-		// Muerto — no hace nada, sin física, sin movimiento
-		if (_state == State.Dead) return;
+		// Muerto — no hace nada, sin física, sin movimiento (con failsafe para garantizar eliminación)
+		if (_state == State.Dead)
+		{
+			if (!_deathFadeStarted)
+			{
+				_deathFailsafeTimer -= (float)delta;
+				if (_deathFailsafeTimer <= 0f)
+					StartDeathFadeAndFree();
+			}
+			return;
+		}
 
 		float dt = (float)delta;
 
@@ -235,6 +265,7 @@ public partial class EnemyAI : CharacterBody2D
 		}
 
 		if (_attackCdTimer > 0f) _attackCdTimer -= dt;
+		if (_facingFlipCd  > 0f) _facingFlipCd  -= dt;
 
 		// Actualiza _playerInSight / _playerInRange según distancia real al jugador
 		UpdateDetection();
@@ -246,11 +277,13 @@ public partial class EnemyAI : CharacterBody2D
 			case State.Chase:     StateChase(dt);     break;
 			case State.PreAttack: StatePreAttack(dt); break;
 			case State.Attack:    StateAttack(dt);    break;
+			case State.Evade:     StateEvade(dt);     break;
 			case State.Hurt:      StateHurt(dt);      break;
 			case State.Stunned:   StateStunned(dt);   break;
 		}
 
 		ApplyGravity(dt);
+		ApplyBodySpacingAndContactDamage(dt);
 		MoveAndSlide();
 
 		// Si está en Patrol/Chase pero quieto (ej. esperando cooldown de ataque),
@@ -259,23 +292,83 @@ public partial class EnemyAI : CharacterBody2D
 			UpdateAnimation();
 	}
 
-	// Cambia el estado y resetea el flag de animación terminada
+	// Cambia el estado con limpieza determinística al salir y entrar (evita timers residuales
+	// como _attackTimer sucio que cortaban/reiniciaban el siguiente ataque del Boss o enemigos).
 	protected void ChangeState(State next)
 	{
+		// State.Dead es estrictamente terminal: ningún evento puede revivir a un enemigo muerto.
+		if (_state == State.Dead) return;
 		if (_state == next) return;
+
+		State prev = _state;
 		if (DebugLogs)
-			GD.Print($"[EnemyAI] Estado: {_state} -> {next}");
-		if (next != State.Attack) _attackFinished = false;
+			GD.Print($"[EnemyAI] Estado: {prev} -> {next}");
+
+		OnExitState(prev);
 		_state = next;
+		OnEnterState(next);
 		UpdateAnimation();
+
+		// Garantiza que las animaciones one-shot siempre arranquen en el frame 0 exacto
+		if (next == State.Attack)
+			RestartAnimationFromZero("Attack");
+		else if (next == State.Hurt || next == State.Stunned)
+			RestartAnimationFromZero("Hurt");
+		else if (next == State.Dead)
+			RestartAnimationFromZero("Death");
 	}
+
+	protected virtual void OnExitState(State prev)
+	{
+		switch (prev)
+		{
+			case State.Attack:
+				_attackHitbox?.Deactivate();
+				_attackTimer    = 0f;
+				_attackFinished = false;
+				break;
+			case State.PreAttack:
+				_preAttackTimer = 0f;
+				break;
+			case State.Stunned:
+				if (_sprite != null) _sprite.Modulate = BaseSpriteTint;
+				break;
+		}
+	}
+
+	protected virtual void OnEnterState(State next)
+	{
+		switch (next)
+		{
+			case State.Attack:
+				_attackTimer    = 0f;
+				_attackFinished = false;
+				_attackHitbox?.Deactivate();
+				break;
+			case State.PreAttack:
+				_preAttackTimer = 0f;
+				break;
+		}
+	}
+
+	// Hook virtual para subclases con esquiva activa (ej. EnemyFlying)
+	protected virtual void StateEvade(float dt)
+	{
+		ChangeState(_playerInSight ? State.Chase : State.Patrol);
+	}
+
+	// Hook virtual para que subclases con movimiento 2D (voladores) evalúen velocidad en X e Y
+	protected virtual bool IsMovingForAnimation() => Mathf.Abs(Velocity.X) > 5f;
+
+	// Tinte base del sprite (override en EnemyBoss fase 2, etc.)
+	protected virtual Color BaseSpriteTint => Colors.White;
 
 	public HealthSystem  Health  => _health;
 	public PostureSystem Posture => _posture;
 
 	protected string GetPersistentId()
 	{
-		string scenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
+		string scenePath = SceneTransition.GetLevelScenePath(this);
 		return $"{scenePath}::{Name}";
 	}
 }

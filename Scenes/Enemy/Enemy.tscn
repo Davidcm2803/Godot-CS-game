@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://slruobkd445k"]
 
-[ext_resource type="Script" uid="uid://ddgfy0h0ohkr" path="res://Scripts/Enemy/EnemyAI.cs" id="1_fw0yv"]
+[ext_resource type="Script" path="res://Scripts/Enemy/EnemyAssassin.cs" id="1_fw0yv"]
 [ext_resource type="Script" uid="uid://87ltvyjd4ka3" path="res://Scripts/Systems/HealthSystem.cs" id="2_02vxf"]
 [ext_resource type="Texture2D" uid="uid://iiqgqdwtba0n" path="res://Resources/Characters/Normal Enemy/NightBorne_attack.png" id="3_e37so"]
 [ext_resource type="Script" uid="uid://0kw171s3ktao" path="res://Scripts/Systems/PostureSystem.cs" id="3_fw0yv"]
@@ -428,7 +428,7 @@ animations = [{
 size = Vector2(60, 86)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ljmj3"]
-size = Vector2(76, 66)
+size = Vector2(112, 66)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_shrp6"]
 size = Vector2(80, 88)
@@ -436,6 +436,20 @@ size = Vector2(80, 88)
 [node name="Enemy" type="CharacterBody2D" unique_id=533867082 groups=["enemy"]]
 collision_layer = 4
 script = ExtResource("1_fw0yv")
+LungeSpeed = 270.0
+LungeDuration = 0.14
+PatrolSpeed = 105.0
+ChaseSpeed = 245.0
+AggroRange = 380.0
+DeaggroRange = 500.0
+AttackRange = 125.0
+MinPlayerSpacingX = 76.0
+AttackDamage = 14.0
+AttackHitStartFrame = 9
+AttackHitEndFrame = 10
+PreAttackDuration = 0.1
+AttackCooldown = 0.55
+ParryStunDuration = 1.5
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="." unique_id=1507510649]
 centered = false
@@ -461,11 +475,11 @@ collision_mask = 8
 monitoring = false
 monitorable = false
 script = ExtResource("4_02vxf")
-Damage = 10.0
+Damage = 14.0
 OwnerTag = "enemy"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox" unique_id=644140858]
-position = Vector2(46, -42)
+position = Vector2(56, -42)
 shape = SubResource("RectangleShape2D_ljmj3")
 debug_color = Color(0.10287125, 0.6081181, 0.6292968, 0.41960785)
 

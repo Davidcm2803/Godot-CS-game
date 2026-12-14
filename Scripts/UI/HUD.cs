@@ -95,6 +95,7 @@ public partial class HUD : Control
 				_postureBar.Value    = _player.Posture.CurrentPosture;
 			}
 			_player.PotionsChanged += OnPlayerPotionsChanged;
+			_player.ParrySucceeded += OnPlayerParrySucceeded;
 			OnPlayerPotionsChanged(_player.CurrentPotions, _player.MaxPotions);
 		}
 
@@ -128,6 +129,7 @@ public partial class HUD : Control
 			if (_postureBar != null && _player.Posture != null)
 				_player.Posture.PostureChanged -= OnPlayerPostureChanged;
 			_player.PotionsChanged -= OnPlayerPotionsChanged;
+			_player.ParrySucceeded -= OnPlayerParrySucceeded;
 		}
 
 		if (_enemy != null && _enemy.Posture != null)
@@ -160,12 +162,14 @@ public partial class HUD : Control
 			if (_stunLabelTimer <= 0f && _stunLabel != null)
 				_stunLabel.Visible = false;
 		}
+	}
 
-		if (_player != null && _player.ParryWindowActive && _parryLabel != null && !_parryLabel.Visible)
-		{
-			_parryLabel.Visible = true;
-			_parryLabelTimer    = LabelDisplayTime;
-		}
+	private void OnPlayerParrySucceeded()
+	{
+		if (_parryLabel == null) return;
+		_parryLabel.Text    = "PARRY!";
+		_parryLabel.Visible = true;
+		_parryLabelTimer    = LabelDisplayTime;
 	}
 
 	private void OnPlayerHealthChanged(float current, float max)

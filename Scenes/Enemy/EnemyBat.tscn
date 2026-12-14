@@ -337,7 +337,7 @@ animations = [{
 size = Vector2(36, 32)
 
 [sub_resource type="RectangleShape2D" id="Rect_atk"]
-size = Vector2(56, 40)
+size = Vector2(78, 44)
 
 [sub_resource type="RectangleShape2D" id="Rect_hurt"]
 size = Vector2(44, 38)
@@ -345,17 +345,28 @@ size = Vector2(44, 38)
 [node name="EnemyBat" type="CharacterBody2D" groups=["enemy"]]
 collision_layer = 4
 script = ExtResource("1_script")
+PatrolRadiusX = 170.0
+PatrolRadiusY = 105.0
+MinHeightAbove = 160.0
+MaxHeightBelow = 190.0
+CanEvade = true
+EvadeSpeed = 350.0
+EvadeDuration = 0.28
+EvadeCooldown = 2.0
 DefaultTargetHeightPixels = 48.0
 HealthBarOffsetY = -62.0
-PatrolSpeed = 85.0
-ChaseSpeed = 165.0
-AggroRange = 380.0
-DeaggroRange = 480.0
-AttackRange = 68.0
-AttackDamage = 8.0
+PatrolSpeed = 105.0
+ChaseSpeed = 195.0
+AggroRange = 420.0
+DeaggroRange = 520.0
+AttackRange = 98.0
+AttackDamage = 9.0
+AttackHitStartFrame = 5
+AttackHitEndFrame = 7
 AttackHitStart = 0.25
 AttackHitEnd = 0.50
-AttackCooldown = 1.1
+AttackCooldown = 1.05
+MinPlayerSpacingX = 0.0
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="."]
 centered = false
@@ -385,7 +396,7 @@ PostureDamage = 10.0
 OwnerTag = "enemy"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
-position = Vector2(28, -24)
+position = Vector2(39, -24)
 shape = SubResource("Rect_atk")
 
 [node name="Hurtbox" type="Area2D" parent="."]

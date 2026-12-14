@@ -34,7 +34,7 @@ position = Vector2(-139, -48)
 position = Vector2(-139, -48)
 
 [node name="Background" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer" unique_id=1479573011]
-position = Vector2(-8, 10)
+position = Vector2(-8, 4)
 scale = Vector2(3.72, 3.72)
 texture = ExtResource("1_dt2jm")
 

@@ -35,8 +35,8 @@ public partial class Checkpoint : Area2D
 		BodyEntered += OnBodyEntered;
 		BodyExited  += OnBodyExited;
 
-		// Registra este checkpoint en el singleton de viaje rápido
-		string scenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
+		// Registra este checkpoint en el singleton de viaje rápido (funciona también durante ChangeSceneToFile)
+		string scenePath = SceneTransition.GetLevelScenePath(this);
 		if (!string.IsNullOrEmpty(scenePath))
 			SceneTransition.Instance?.DiscoverCheckpoint(CheckpointDisplayName, scenePath, Name);
 
@@ -118,7 +118,7 @@ public partial class Checkpoint : Area2D
 			_resting = true;
 			_playerInside.IsNearCheckpoint = false;
 
-			string scenePath = GetTree().CurrentScene?.SceneFilePath ?? "";
+			string scenePath = SceneTransition.GetLevelScenePath(this);
 			SceneTransition.Instance?.RestAtCheckpoint(
 				CheckpointDisplayName,
 				scenePath,

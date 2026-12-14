@@ -49,26 +49,35 @@ public partial class Hurtbox : Area2D
 			_invincibleTimer -= (float)delta;
 	}
 
-	/// <summary>Lo llama el Hitbox (o un proyectil) cuando el golpe conecta.</summary>
-	public void ReceiveHit(float damage, float postureDamage, Vector2 hitPosition, Hitbox source = null)
+	/// <summary>Lo llama el Hitbox (o un proyectil) cuando el golpe conecta. Devuelve true si el golpe entró.</summary>
+	public bool ReceiveHit(float damage, float postureDamage, Vector2 hitPosition, Hitbox source = null)
 	{
+		if (_health != null && _health.IsDead)
+			return false;
+
 		if (IsInvincible)
 		{
 			if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] ignorado: invencible");
-			return;
+			return false;
 		}
 
 		if (HitInterceptor != null && HitInterceptor(source))
 		{
 			if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] golpe interceptado (parry)");
-			return;
+			return false;
 		}
 
 		_health?.TakeDamage(damage);
-		_posture?.AddPostureDamage(postureDamage);
 		if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] daño aplicado: {damage}");
 
+		// Si el golpe fue letal, OnDied ya tomó el control: NO aplicar postura ni HitReceived
+		// (evita que PostureBroken saque al enemigo de State.Dead y lo "reviva" sin barra ni hurtbox).
+		if (_health != null && _health.IsDead)
+			return true;
+
+		_posture?.AddPostureDamage(postureDamage);
 		EmitSignal(SignalName.HitReceived, damage, hitPosition);
+		return true;
 	}
 
 	/// <summary>Da i-frames (dash, despues de un parry, etc).</summary>

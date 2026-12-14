@@ -33,11 +33,7 @@ public partial class EnemyRanged : EnemyAI
 
         float dx = _player.GlobalPosition.X - GlobalPosition.X;
         float distance = Mathf.Abs(dx);
-        if (distance > 16f)
-        {
-            _facingDir = dx >= 0 ? 1 : -1;
-            UpdateSpriteFacing();
-        }
+        SetFacingToward(_player.GlobalPosition.X);
 
         if (distance < MinDistance)
         {
@@ -56,15 +52,23 @@ public partial class EnemyRanged : EnemyAI
         }
     }
 
+    protected override void OnEnterState(State next)
+    {
+        base.OnEnterState(next);
+        if (next == State.Attack)
+            _hasFiredThisAttack = false;
+    }
+
     // En vez de activar un Hitbox cuerpo a cuerpo, instancia un proyectil
-    // apuntando hacia el jugador durante la ventana de ataque.
+    // apuntando hacia el jugador en el frame exacto de soltar la flecha.
     protected override void StateAttack(float dt)
     {
         Velocity      = new Vector2(0f, Velocity.Y);
         _attackTimer += dt;
 
-        bool enteringHitWindow = _attackTimer >= AttackHitStart && _attackTimer < AttackHitEnd;
-        if (enteringHitWindow && !_hasFiredThisAttack)
+        bool releaseFrame = (_sprite != null && _sprite.Animation == "Attack" && _sprite.Frame >= 7)
+            || (_attackTimer >= AttackHitStart && _attackTimer < AttackHitEnd);
+        if (releaseFrame && !_hasFiredThisAttack)
         {
             _hasFiredThisAttack = true;
             SpawnProjectile();
