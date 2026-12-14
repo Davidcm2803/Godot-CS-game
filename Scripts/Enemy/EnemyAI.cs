@@ -56,6 +56,14 @@ public partial class EnemyAI : CharacterBody2D
 
 	public override void _Ready()
 	{
+		// Persistencia estilo Souls: si este enemigo/boss ya murió y aún no se descansó
+		// en un checkpoint, permanece muerto al volver a entrar a la escena.
+		if (SceneTransition.Instance != null && SceneTransition.Instance.IsEnemyDefeated(GetPersistentId()))
+		{
+			QueueFree();
+			return;
+		}
+
 		_sprite       = GetNode<AnimatedSprite2D>("AnimatedSprite");
 		_health       = GetNode<HealthSystem>("HealthSystem");
 		_posture      = GetNode<PostureSystem>("PostureSystem");
@@ -81,6 +89,7 @@ public partial class EnemyAI : CharacterBody2D
 		AttackDuration = (fps > 0f) ? (frameCount / fps) : 0.60f;
 
 		_sprite.AnimationFinished += OnAnimationFinished;
+		_sprite.FrameChanged      += OnSpriteFrameChanged;
 
 		// Busca la referencia al jugador por grupo, para la detección por distancia.
 		InitPlayerReference();
@@ -166,6 +175,13 @@ public partial class EnemyAI : CharacterBody2D
 			_healthBar.Position = new Vector2(-_healthBar.Size.X / 2f, HealthBarOffsetY);
 	}
 
+	private void OnSpriteFrameChanged()
+	{
+		// Mantiene los frames de Death anclados sobre el piso (sin hundirse)
+		if (_state == State.Dead)
+			UpdateSpriteFacing("Death");
+	}
+
 	// Se dispara cuando la animación sin loop termina
 	private void OnAnimationFinished()
 	{
@@ -236,6 +252,11 @@ public partial class EnemyAI : CharacterBody2D
 
 		ApplyGravity(dt);
 		MoveAndSlide();
+
+		// Si está en Patrol/Chase pero quieto (ej. esperando cooldown de ataque),
+		// cambia automáticamente entre Idle y Running para no caminar en el sitio.
+		if (_state == State.Chase || _state == State.Patrol)
+			UpdateAnimation();
 	}
 
 	// Cambia el estado y resetea el flag de animación terminada
@@ -251,4 +272,10 @@ public partial class EnemyAI : CharacterBody2D
 
 	public HealthSystem  Health  => _health;
 	public PostureSystem Posture => _posture;
+
+	protected string GetPersistentId()
+	{
+		string scenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
+		return $"{scenePath}::{Name}";
+	}
 }

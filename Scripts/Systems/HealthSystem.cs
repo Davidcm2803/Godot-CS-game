@@ -67,4 +67,12 @@ public partial class HealthSystem : Node
 		_currentHealth = MaxHealth;
 		EmitSignal(SignalName.HealthChanged, _currentHealth, MaxHealth);
 	}
+
+	// Fija un valor exacto de salud (usado al mantener vida persistente entre escenas).
+	public void SetCurrentHealth(float value)
+	{
+		_currentHealth = Mathf.Clamp(value, 1f, MaxHealth);
+		_isDead = false;
+		EmitSignal(SignalName.HealthChanged, _currentHealth, MaxHealth);
+	}
 }

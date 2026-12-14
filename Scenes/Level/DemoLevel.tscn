@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://slruobkd445k" path="res://Scenes/Enemy/Enemy.tscn" id="2_82rjm"]
 [ext_resource type="PackedScene" uid="uid://cpgodd8nodat0" path="res://Scenes/UI/HUD.tscn" id="3_fn8j5"]
 [ext_resource type="Script" uid="uid://dek11lrt3a12m" path="res://Scripts/Level/LevelExit.cs" id="5_fn8j5"]
+[ext_resource type="PackedScene" path="res://Scenes/Level/CheckpointFlame.tscn" id="6_cp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fn8j5"]
 size = Vector2(1146, 38)
@@ -94,3 +95,6 @@ debug_color = Color(0.9399353, 0.055541836, 0.5906923, 0.41960785)
 
 [node name="SpawnRight" type="Marker2D" parent="." unique_id=1204155558]
 position = Vector2(500, 325)
+
+[node name="CheckpointFlame" parent="." instance=ExtResource("6_cp")]
+position = Vector2(-310, 325)

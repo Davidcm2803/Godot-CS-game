@@ -2,37 +2,54 @@ using Godot;
 
 /// <summary>
 /// Projectile.cs
-/// Viaja en linea recta, hace daño al primer Hurtbox enemigo que toca y se
-/// destruye al chocar con el mundo (suelo/paredes) o al vencer su tiempo de vida.
-///
-/// Escena: Area2D (este script) + CollisionShape2D + AnimatedSprite2D, todos
-/// CENTRADOS en el origen del Area2D (si no, la colision viaja separada del sprite).
-/// CAPAS: layer 6 (PlayerHitbox), mask 1 (World) + 5 (EnemyHurtbox).
+/// Proyectil reutilizable para jugador (Onda) y enemigos (Flecha con arco balístico).
+/// Soporta:
+///   - Distancia máxima (MaxDistance) para que no atraviese todo el mapa.
+///   - Gravedad y velocidad vertical inicial (Gravity / InitialVelocityY) para flechas con caída en arco.
+///   - Rotación automática siguiendo la trayectoria (RotateWithVelocity).
+///   - Sprite2D o AnimatedSprite2D.
 /// </summary>
 public partial class Projectile : Area2D
 {
-	[Export] public float  Speed      { get; set; } = 400f;
-	[Export] public float  Damage     { get; set; } = 15f;
-	[Export] public float  PostureDmg { get; set; } = 10f;
-	[Export] public float  Lifetime   { get; set; } = 3f;
-	/// <summary>Bando que disparo el proyectil; golpea Hurtboxes con otro OwnerTag.</summary>
-	[Export] public string OwnerTag   { get; set; } = "player";
+	[Export] public float  Speed              { get; set; } = 400f;
+	[Export] public float  ArcGravity         { get; set; } = 0f;
+	[Export] public float  InitialVelocityY   { get; set; } = 0f;
+	[Export] public float  MaxDistance        { get; set; } = 340f;
+	[Export] public float  Damage             { get; set; } = 15f;
+	[Export] public float  PostureDmg         { get; set; } = 10f;
+	[Export] public float  Lifetime           { get; set; } = 2.5f;
+	[Export] public bool   RotateWithVelocity { get; set; } = false;
+	/// <summary>Bando que disparó el proyectil; golpea Hurtboxes con otro OwnerTag.</summary>
+	[Export] public string OwnerTag           { get; set; } = "player";
 
-	// Direccion de viaje: 1 = derecha, -1 = izquierda (la setea quien dispara)
+	// Dirección de viaje: 1 = derecha, -1 = izquierda (la setea quien dispara)
 	public float Direction { get; set; } = 1f;
 
-	private float            _timer = 0f;
-	private bool             _dead  = false;
-	private AnimatedSprite2D _sprite;
+	private Vector2          _velocity;
+	private float            _timer            = 0f;
+	private float            _distanceTraveled = 0f;
+	private bool             _dead             = false;
+	private AnimatedSprite2D _animSprite;
+	private Sprite2D         _staticSprite;
 
 	public override void _Ready()
 	{
-		_sprite = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
-		if (_sprite != null)
+		_animSprite   = GetNodeOrNull<AnimatedSprite2D>("AnimatedSprite2D");
+		_staticSprite = GetNodeOrNull<Sprite2D>("Sprite2D");
+
+		_velocity = new Vector2(Direction * Speed, InitialVelocityY);
+
+		if (RotateWithVelocity)
 		{
-			_sprite.FlipH = Direction < 0;
-			_sprite.Play("Fly");
+			Rotation = _velocity.Angle();
 		}
+		else
+		{
+			if (_animSprite   != null) _animSprite.FlipH   = Direction < 0;
+			if (_staticSprite != null) _staticSprite.FlipH = Direction < 0;
+		}
+
+		_animSprite?.Play("Fly");
 
 		AreaEntered += OnAreaEntered;
 		BodyEntered += OnBodyEntered;
@@ -43,10 +60,18 @@ public partial class Projectile : Area2D
 		if (_dead) return;
 		float dt = (float)delta;
 
-		Position += new Vector2(Direction * Speed * dt, 0f);
+		if (ArcGravity != 0f)
+			_velocity.Y += ArcGravity * dt;
+
+		Vector2 step = _velocity * dt;
+		Position          += step;
+		_distanceTraveled += step.Length();
+
+		if (RotateWithVelocity && _velocity.LengthSquared() > 1f)
+			Rotation = _velocity.Angle();
 
 		_timer += dt;
-		if (_timer >= Lifetime)
+		if (_timer >= Lifetime || (MaxDistance > 0f && _distanceTraveled >= MaxDistance))
 			Destroy();
 	}
 
@@ -63,8 +88,8 @@ public partial class Projectile : Area2D
 	private void OnBodyEntered(Node2D body)
 	{
 		if (_dead) return;
-		if (body.IsInGroup(OwnerTag)) return; // ignora al dueño
-		if (body.IsInGroup("platform")) return; // la onda atraviesa plataformas saltables
+		if (body.IsInGroup(OwnerTag)) return;   // ignora al dueño
+		if (body.IsInGroup("platform")) return; // atraviesa plataformas saltables
 		Destroy();
 	}
 
@@ -76,10 +101,10 @@ public partial class Projectile : Area2D
 		SetDeferred(Area2D.PropertyName.Monitoring,  false);
 		SetDeferred(Area2D.PropertyName.Monitorable, false);
 
-		if (_sprite != null && _sprite.SpriteFrames != null && _sprite.SpriteFrames.HasAnimation("Hit"))
+		if (_animSprite != null && _animSprite.SpriteFrames != null && _animSprite.SpriteFrames.HasAnimation("Hit"))
 		{
-			_sprite.Play("Hit");
-			_sprite.AnimationFinished += QueueFree;
+			_animSprite.Play("Hit");
+			_animSprite.AnimationFinished += QueueFree;
 		}
 		else
 		{

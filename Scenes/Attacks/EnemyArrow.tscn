@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://chmkdlbtbarw6" path="res://Scripts/Combat/Projectile.cs" id="1_proj"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Ratcher/ratcher_arrow.png" id="2_arrow"]
+
+[sub_resource type="RectangleShape2D" id="Rect_arrow"]
+size = Vector2(32, 12)
+
+[node name="EnemyArrow" type="Area2D"]
+z_index = 5
+z_as_relative = false
+collision_layer = 64
+collision_mask = 9
+script = ExtResource("1_proj")
+Speed = 380.0
+ArcGravity = 340.0
+InitialVelocityY = -125.0
+MaxDistance = 460.0
+Damage = 10.0
+PostureDmg = 12.0
+Lifetime = 2.0
+RotateWithVelocity = true
+OwnerTag = "enemy"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("2_arrow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Rect_arrow")

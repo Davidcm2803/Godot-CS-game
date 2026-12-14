@@ -25,15 +25,19 @@ public partial class EnemyRanged : EnemyAI
     // Si el jugador está muy cerca, retrocede; si está en rango, dispara.
     protected override void StateChase(float dt)
     {
-        if (!_playerInSight)
+        if (_player == null || !_playerInSight)
         {
             ChangeState(State.Patrol);
             return;
         }
 
-        float distance = Mathf.Abs(_player.GlobalPosition.X - GlobalPosition.X);
-        _facingDir = (_player.GlobalPosition.X >= GlobalPosition.X) ? 1 : -1;
-        UpdateSpriteFacing();
+        float dx = _player.GlobalPosition.X - GlobalPosition.X;
+        float distance = Mathf.Abs(dx);
+        if (distance > 16f)
+        {
+            _facingDir = dx >= 0 ? 1 : -1;
+            UpdateSpriteFacing();
+        }
 
         if (distance < MinDistance)
         {
@@ -77,23 +81,45 @@ public partial class EnemyRanged : EnemyAI
         }
     }
 
-    // Instancia el proyectil apuntando hacia donde mira el enemigo.
-    // TODO: ajustar según cómo esté armado tu script de proyectil (dirección,
-    // velocidad, daño). Dejo un ejemplo comentado de cómo pasarle los datos.
+    // El arquero puede apuntar a plataformas elevadas (hasta 220px de diferencia en Y)
+    protected override void UpdateDetection()
+    {
+        base.UpdateDetection();
+        if (_player == null) return;
+        float distX = Mathf.Abs(GlobalPosition.X - _player.GlobalPosition.X);
+        float distY = Mathf.Abs(GlobalPosition.Y - _player.GlobalPosition.Y);
+        _playerInRange = distX <= AttackRange && distY <= 220f;
+    }
+
+    // Instancia el proyectil apuntando en arco balístico hacia el pecho del jugador
+    // (funciona tanto en el mismo piso como si el jugador está en una plataforma arriba).
     protected virtual void SpawnProjectile()
     {
         if (ProjectileScene == null || _player == null) return;
+
+        Vector2 spawnPos  = GlobalPosition + new Vector2(_facingDir * 24f, -38f);
+        Vector2 targetPos = _player.GlobalPosition + new Vector2(0f, -40f);
 
         var projectile = ProjectileScene.Instantiate<Node2D>();
         if (projectile is Projectile p)
         {
             p.OwnerTag       = "enemy";
-            p.Direction      = _facingDir;
+            p.Direction      = targetPos.X >= spawnPos.X ? 1f : -1f;
             p.Damage         = AttackDamage;
             p.CollisionLayer = 64u; // EnemyHitbox (layer 7)
             p.CollisionMask  = 9u;  // World (layer 1) + PlayerHurtbox (layer 4)
+
+            // Cálculo balístico exacto: vy0 = (dy - 0.5 * g * t^2) / t
+            float dx = Mathf.Abs(targetPos.X - spawnPos.X);
+            float dy = targetPos.Y - spawnPos.Y;
+            float t  = Mathf.Clamp(dx / Mathf.Max(p.Speed, 1f), 0.25f, 1.15f);
+            float g  = p.ArcGravity > 0f ? p.ArcGravity : 340f;
+            float vy0 = (dy - 0.5f * g * t * t) / t;
+
+            // Mantiene siempre un arco limpio que sube para apuntarte y cae con gravedad
+            p.InitialVelocityY = Mathf.Clamp(vy0, -460f, -40f);
         }
         GetTree().CurrentScene.AddChild(projectile);
-        projectile.GlobalPosition = GlobalPosition + new Vector2(_facingDir * 30f, -45f);
+        projectile.GlobalPosition = spawnPos;
     }
 }

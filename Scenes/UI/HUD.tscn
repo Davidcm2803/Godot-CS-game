@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://Resources/Ui/Bars/bar_over.png" id="7_bar_over"]
 [ext_resource type="Texture2D" path="res://Resources/Ui/Bars/posture_bar_fill.png" id="8_posture_fill"]
 [ext_resource type="Texture2D" path="res://Resources/Ui/Bars/boss_bar_fill.png" id="9_boss_fill"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/DeathMenu.tscn" id="10_death"]
+[ext_resource type="Script" path="res://Scripts/UI/Minimap.cs" id="11_minimap"]
 
 [node name="Hud" type="Control" unique_id=1865084948]
 layout_mode = 3
@@ -182,3 +184,30 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PauseMenu" parent="." instance=ExtResource("4_pause")]
+
+[node name="Minimap" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 114.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("11_minimap")
+
+[node name="ZoneLabel" type="Label" parent="Minimap"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 18.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.74, 1)
+theme_override_font_sizes/font_size = 11
+text = "ZONA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DeathMenu" parent="." instance=ExtResource("10_death")]

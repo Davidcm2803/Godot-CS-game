@@ -97,6 +97,7 @@ z_as_relative = false
 collision_layer = 32
 collision_mask = 17
 script = ExtResource("1_jxbab")
+MaxDistance = 340.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=844619642]
 position = Vector2(0, 0)

@@ -25,6 +25,9 @@ public partial class PlayerController : CharacterBody2D
 	private int _potionsLeft;
 	public  int CurrentPotions => _potionsLeft;
 
+	// True mientras el jugador está parado frente a un Checkpoint (Clic Izq. descansa en vez de atacar)
+	public bool IsNearCheckpoint { get; set; } = false;
+
 	// DANIO RECIBIDO knockback y duracion del stun al ser golpeado
 	[ExportGroup("Hurt")]
 	[Export] public float HurtDuration   { get; set; } = 0.40f;
@@ -85,6 +88,7 @@ public partial class PlayerController : CharacterBody2D
 		if (_parryBox      == null) GD.PrintErr("[Player] ParryBox NO encontrado!");
 
 		_health.Died              += OnDied;
+		_health.HealthChanged     += OnHealthChangedPersist;
 		_hurtbox.HitReceived      += OnHitReceived;
 		_hurtbox.HitInterceptor    = InterceptHitForParry;
 		_parryBox.AreaEntered     += OnParryBoxAreaEntered;
@@ -99,7 +103,17 @@ public partial class PlayerController : CharacterBody2D
 		_facingMirror.Track(_projectileSpawn);
 		_facingMirror.Apply(_facingDir, force: true);
 
-		_potionsLeft = MaxPotions;
+		// Carga estado persistente de vida y pociones entre escenas (si existe)
+		if (SceneTransition.Instance != null && SceneTransition.Instance.HasSavedPlayerState)
+		{
+			_potionsLeft = Mathf.Clamp(SceneTransition.Instance.SavedPotions, 0, MaxPotions);
+			_health.SetCurrentHealth(SceneTransition.Instance.SavedHealth);
+		}
+		else
+		{
+			_potionsLeft = MaxPotions;
+			SceneTransition.Instance?.SavePlayerState(_health.CurrentHealth, _potionsLeft);
+		}
 		EmitSignal(SignalName.PotionsChanged, _potionsLeft, MaxPotions);
 
 		ApplyPendingSpawnPoint();
@@ -167,8 +181,9 @@ public partial class PlayerController : CharacterBody2D
 						 _state != State.Parrying;
 
 		// en el aire cualquier ataque Attack o AttackB se convierte en
-		// NormalAttack misma animacion siempre sin importar que boton se uso
-		if (canAttack && Input.IsActionJustPressed("attack"))
+		// NormalAttack misma animacion siempre sin importar que boton se uso.
+		// Si está frente a un Checkpoint, el Clic Izq. lo consume el Checkpoint para descansar.
+		if (canAttack && !IsNearCheckpoint && Input.IsActionJustPressed("attack"))
 		{
 			if (IsOnFloor()) BeginAttack();
 			else              BeginNormalAttack();
@@ -314,6 +329,12 @@ public partial class PlayerController : CharacterBody2D
 		ChangeState(State.Dead);
 	}
 
+	private void OnHealthChangedPersist(float current, float max)
+	{
+		if (current > 0f)
+			SceneTransition.Instance?.SavePlayerState(current, _potionsLeft);
+	}
+
 	// HELPERS
 
 	/// <summary>Cambia estado y actualiza animacion</summary>
@@ -344,6 +365,7 @@ public partial class PlayerController : CharacterBody2D
 		_potionsLeft--;
 		_health.Heal(_health.MaxHealth);
 		_hurtbox?.SetInvincible(0.35f);
+		SceneTransition.Instance?.SavePlayerState(_health.CurrentHealth, _potionsLeft);
 		EmitSignal(SignalName.PotionsChanged, _potionsLeft, MaxPotions);
 
 		// Destello verde-dorado de curación en el sprite

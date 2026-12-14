@@ -38,7 +38,9 @@ public partial class EnemyAI
 	// Positivo baja el sprite, negativo lo sube.
 	[Export] public float GroundOffsetPixels { get; set; } = 0f;
 
-	// Fila (en píxeles, relativa al frame, medida desde arriba) donde
+	// BottomRow de cada frame de la animación "Death" para evitar que frames
+	// posteriores (ej. explosión de NightBorne o caída del Bat) se hundan bajo el piso.
+	protected int[] _deathFrameBottomRows;
 	// termina el personaje (sus pies) en cada animación. Se calcula una
 	// sola vez en ComputeAnimationScales() leyendo el canal alpha del PNG.
 	protected System.Collections.Generic.Dictionary<string, int> _animContentBottomRow = new();
@@ -65,22 +67,19 @@ public partial class EnemyAI
 		string anim = _state switch
 		{
 			State.Attack                 => "Attack",
-			State.Patrol or State.Chase  => "Running",
+			State.Patrol or State.Chase  => Mathf.Abs(Velocity.X) > 5f ? "Running" : "Idle",
 			State.Dead                   => "Death",
 			State.Hurt or State.Stunned  => "Hurt",
 			_                            => "Idle"
 		};
 
 		if (_sprite.Animation != anim)
+		{
 			_sprite.Play(anim);
-
-		// Todas las animaciones de NightBorne comparten el mismo tamaño de pixel,
-		// así que todas usan exactamente la misma escala uniforme (no crece al
-		// caminar ni se encoge al atacar).
-		if (_baseSpriteScale != Vector2.Zero)
-			_sprite.Scale = _baseSpriteScale;
-
-		UpdateSpriteFacing(anim);
+			if (_baseSpriteScale != Vector2.Zero)
+				_sprite.Scale = _baseSpriteScale;
+			UpdateSpriteFacing(anim);
+		}
 	}
 
 	// Voltea el sprite según la dirección de movimiento, reubica las zonas
@@ -107,7 +106,14 @@ public partial class EnemyAI
 
 		float offsetY = GroundOffsetPixels;
 		if (_animContentBottomRow.TryGetValue(currentAnim, out int bottomRow))
+		{
+			if (currentAnim == "Death" && _deathFrameBottomRows != null)
+			{
+				int fr = Mathf.Clamp(_sprite.Frame, 0, _deathFrameBottomRows.Length - 1);
+				bottomRow = Mathf.Max(bottomRow, _deathFrameBottomRows[fr]);
+			}
 			offsetY -= (bottomRow + 1);
+		}
 
 		_sprite.Offset = new Vector2(offsetX, offsetY);
 
@@ -157,6 +163,21 @@ public partial class EnemyAI
 				_animContentHeight[anim]    = fallbackHeight;
 				_animFeetCenterX[anim]      = fallbackWidth * 0.5f;
 				_animFrameWidth[anim]       = fallbackWidth;
+			}
+		}
+
+		// Cachea el bottomRow de cada frame de "Death" para que ningún frame se hunda bajo el piso
+		if (frames.HasAnimation("Death"))
+		{
+			int cnt = frames.GetFrameCount("Death");
+			_deathFrameBottomRows = new int[cnt];
+			int fallback = _animContentBottomRow.TryGetValue("Death", out int f0) ? f0 : 0;
+			for (int i = 0; i < cnt; i++)
+			{
+				var ftex = frames.GetFrameTexture("Death", i);
+				_deathFrameBottomRows[i] = TryDetectContentBounds(ftex, out _, out int fbot, out _, out _)
+					? fbot
+					: fallback;
 			}
 		}
 

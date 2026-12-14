@@ -126,22 +126,24 @@ public partial class EnemyAI
         if (_state == State.Dead || _state == State.Stunned || _state == State.Hurt) return;
 
         float knockDir = GlobalPosition.X < hitPos.X ? -1f : 1f;
-        Velocity        = new Vector2(knockDir * KnockbackForce, -60f);
+        Velocity        = new Vector2(knockDir * KnockbackForce, 0f);
         _hurtTimer      = 0f;
         _attackHitbox?.Deactivate();
         ChangeState(State.Hurt);
     }
 
-    // El enemigo muere — apaga hitbox definitivamente y reproduce animación de muerte
+    // El enemigo muere — apaga hitbox definitivamente, registra su muerte persistente y reproduce Death
     private void OnDied()
     {
+        SceneTransition.Instance?.MarkEnemyDefeated(GetPersistentId());
         _attackHitbox?.DisablePermanently();
 
         // Detiene todo movimiento inmediatamente
         Velocity = Vector2.Zero;
 
-        // Desactiva colisiones y hurtbox para que no bloquee ni siga recibiendo/haciendo daño
-        SetDeferred(CharacterBody2D.PropertyName.CollisionMask, 0u);
+        // Mantiene colisión solo con el suelo (layer 1) para que nunca se hunda al morir,
+        // pero apaga su propia capa (layer 0) para no bloquear al jugador.
+        SetDeferred(CharacterBody2D.PropertyName.CollisionMask, 1u);
         SetDeferred(CharacterBody2D.PropertyName.CollisionLayer, 0u);
         _hurtbox?.SetDeferred(Area2D.PropertyName.Monitorable, false);
 
