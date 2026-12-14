@@ -229,6 +229,40 @@ def check_levels() -> None:
         elif hud_res_id:
             ok(f"{level_name}: HUD instanciado sin overrides de anchor/offset")
 
+        # 2e. Ningún Spawn* debe solaparse con un LevelExit (evita rebotar de vuelta al entrar)
+        spawns: dict[str, float] = {}
+        exits: dict[str, list[float]] = {}
+        for b in blocks:
+            nm = re.match(r'\[node name="([^"]+)"([^\]]*)\]', b)
+            if not nm:
+                continue
+            n_name, n_attrs = nm.group(1), nm.group(2)
+            p2 = get_vec2(b, "position")
+            px = p2[0] if p2 else 0.0
+            if n_name.startswith("Spawn") and 'parent="."' in n_attrs:
+                spawns[n_name] = px
+            elif "TargetScenePath" in b and 'parent="."' in n_attrs:
+                exits[n_name] = [px, 70.0, 0.0]
+            elif n_name == "CollisionShape2D":
+                par = re.search(r'parent="([^"]+)"', n_attrs)
+                if par and par.group(1) in exits:
+                    sh = re.search(r'SubResource\("([^"]+)"\)', b)
+                    if sh and sh.group(1) in rect_sizes:
+                        exits[par.group(1)][1] = rect_sizes[sh.group(1)][0]
+                        exits[par.group(1)][2] = px
+
+        overlap_errs: list[str] = []
+        player_half_w = 34.7
+        for sn, sx in spawns.items():
+            for en, (ex_pos, ex_w, ex_col_x) in exits.items():
+                ex_c = ex_pos + ex_col_x
+                if not (sx + player_half_w < ex_c - ex_w / 2.0 or sx - player_half_w > ex_c + ex_w / 2.0):
+                    overlap_errs.append(f"{sn}(x={sx:.0f}) solapa con {en}([{ex_c - ex_w/2:.0f}..{ex_c + ex_w/2:.0f}])")
+        if overlap_errs:
+            fail(f"{level_name}: Spawn solapado con LevelExit: {overlap_errs}")
+        elif spawns and exits:
+            ok(f"{level_name}: todos los Spawn están libres de solapamiento con LevelExit")
+
 
 def check_player_and_enemies() -> None:
     print("\n3. Jugador y escenas de enemigos (grupos, loops y frames de impacto)")

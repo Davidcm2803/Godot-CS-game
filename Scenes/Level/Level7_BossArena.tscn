@@ -22,7 +22,7 @@ size = Vector2(1520, 64)
 size = Vector2(80, 760)
 
 [sub_resource type="RectangleShape2D" id="Rect_exit"]
-size = Vector2(70, 500)
+size = Vector2(80, 520)
 
 [sub_resource type="RectangleShape2D" id="Rect_plat_0"]
 size = Vector2(144, 20)
@@ -451,7 +451,7 @@ position = Vector2(150, 611)
 position = Vector2(1250, 611)
 
 [node name="ExitLeft" type="Area2D" parent="."]
-position = Vector2(30, 360)
+position = Vector2(40, 390)
 collision_layer = 0
 collision_mask = 2
 monitorable = false
@@ -461,4 +461,17 @@ TargetSpawnPoint = "SpawnRight"
 LockWhileBossAlive = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitLeft"]
+shape = SubResource("Rect_exit")
+
+[node name="ExitRight" type="Area2D" parent="."]
+position = Vector2(1360, 390)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("10_exit")
+TargetScenePath = "res://Scenes/Level/DemoLevel.tscn"
+TargetSpawnPoint = "CheckpointFlame"
+LockWhileBossAlive = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight"]
 shape = SubResource("Rect_exit")

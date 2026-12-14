@@ -111,7 +111,7 @@ debug_color = Color(0.933397, 0.09598907, 0.59120697, 0.41960785)
 position = Vector2(-525, 297)
 
 [node name="SpawnRight" type="Marker2D" parent="."]
-position = Vector2(460, 297)
+position = Vector2(410, 297)
 
 [node name="ExitRight" type="Area2D" parent="."]
 position = Vector2(545, 160)
