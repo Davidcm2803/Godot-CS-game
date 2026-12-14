@@ -54,10 +54,10 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
 
 ### Estándar de HUD y piso entre niveles
 - `Scenes/UI/HUD.tscn` ocupa pantalla completa (`anchors_preset = 15`) dentro de un `CanvasLayer`. Al instanciarlo en cualquier nivel nuevo, **no** agregar overrides de `anchor_*` ni `offset_*` en el `.tscn` del nivel; así la barra de vida, postura e indicadores quedan siempre en exactamente el mismo píxel.
-- Para que el piso se vea a la **misma altura visual** en todos los niveles (sin saltos de medio escalón al cambiar de escena), mantener `Ground_top_Y - Camera2D_Y = +263` (en viewport `1152×648`, el piso queda en `Y = 587` de pantalla, 61 px sobre el borde inferior).
+- Para que el piso se vea a la **misma altura visual** en todos los niveles (sin saltos de medio escalón al cambiar de escena), mantener `Ground_top_Y - Camera2D_Y = +287` (en viewport `1152×648`, el piso queda en `Y = 611` de pantalla, 37 px sobre el borde inferior).
 
 ### Input Map (`project.godot`)
-`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (L), `parry_` (Q).
+`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (L), `parry_` (Q), `pause` (Esc).
 
 ---
 

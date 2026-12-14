@@ -28,14 +28,14 @@ size = Vector2(79, 288)
 [node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=452822506]
 
 [node name="Background" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer" unique_id=1479573011]
-position = Vector2(-18, 13)
-scale = Vector2(0.5963541, 0.6030093)
+position = Vector2(-9, 24)
+scale = Vector2(0.63, 0.63)
 texture = ExtResource("1_82rjm")
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=532583072]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=2044295820]
-position = Vector2(-16, 320)
+position = Vector2(-16, 344)
 shape = SubResource("RectangleShape2D_fn8j5")
 debug_color = Color(0.5876768, 0.5455183, 0.1794259, 0.41960785)
 
@@ -61,10 +61,10 @@ position = Vector2(121, 38)
 offset = Vector2(-130, 0)
 
 [node name="Player" parent="." unique_id=758193243 instance=ExtResource("1_if7go")]
-position = Vector2(-474, 301)
+position = Vector2(-474, 325)
 
 [node name="Enemy" parent="." unique_id=1382487889 instance=ExtResource("2_82rjm")]
-position = Vector2(249, 301)
+position = Vector2(249, 325)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=669090948]
 layer = 10
@@ -93,4 +93,4 @@ shape = SubResource("RectangleShape2D_lfkbx")
 debug_color = Color(0.9399353, 0.055541836, 0.5906923, 0.41960785)
 
 [node name="SpawnRight" type="Marker2D" parent="." unique_id=1204155558]
-position = Vector2(500, 301)
+position = Vector2(500, 325)
