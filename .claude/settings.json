@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(godot --headless *)",
+      "PowerShell(godot --headless *)",
+      "Bash(dotnet build *)",
+      "PowerShell(dotnet build *)",
+      "Bash(git status)",
+      "PowerShell(git status)",
+      "Bash(git diff *)",
+      "PowerShell(git diff *)",
+      "Bash(git add *)",
+      "PowerShell(git add *)",
+      "Bash(git commit -m *)",
+      "PowerShell(git commit -m *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "PowerShell(git push --force *)",
+      "Bash(git reset --hard *)",
+      "PowerShell(git reset --hard *)",
+      "Bash(git clean *)",
+      "PowerShell(git clean *)",
+      "Bash(rm -rf *)",
+      "PowerShell(rm -rf *)",
+      "Bash(sudo *)",
+      "Read(./.env)",
+      "Edit(./addons/**)"
+    ]
+  }
+}

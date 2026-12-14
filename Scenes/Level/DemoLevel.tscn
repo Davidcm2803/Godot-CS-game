@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://bre44dm48jugd" path="res://Scenes/Player/Player.tscn" id="1_if7go"]
 [ext_resource type="PackedScene" uid="uid://slruobkd445k" path="res://Scenes/Enemy/Enemy.tscn" id="2_82rjm"]
 [ext_resource type="PackedScene" uid="uid://cpgodd8nodat0" path="res://Scenes/UI/HUD.tscn" id="3_fn8j5"]
+[ext_resource type="Script" uid="uid://dek11lrt3a12m" path="res://Scripts/Level/LevelExit.cs" id="5_fn8j5"]
+[ext_resource type="PackedScene" path="res://Scenes/Level/CheckpointFlame.tscn" id="6_cp"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fn8j5"]
 size = Vector2(1146, 38)
@@ -17,6 +19,9 @@ size = Vector2(212.5, 651.5)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_if7go"]
 size = Vector2(1416, 35)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lfkbx"]
+size = Vector2(79, 288)
+
 [node name="DemoLevel" type="Node2D" unique_id=1355817904]
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=564658361]
@@ -24,14 +29,14 @@ size = Vector2(1416, 35)
 [node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=452822506]
 
 [node name="Background" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer" unique_id=1479573011]
-position = Vector2(-18, 13)
-scale = Vector2(0.5963541, 0.6030093)
+position = Vector2(-9, 18)
+scale = Vector2(0.63, 0.63)
 texture = ExtResource("1_82rjm")
 
 [node name="Ground" type="StaticBody2D" parent="." unique_id=532583072]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=2044295820]
-position = Vector2(-16, 320)
+position = Vector2(-16, 344)
 shape = SubResource("RectangleShape2D_fn8j5")
 debug_color = Color(0.5876768, 0.5455183, 0.1794259, 0.41960785)
 
@@ -52,28 +57,20 @@ position = Vector2(661.75, 13.25)
 shape = SubResource("RectangleShape2D_jqg1o")
 debug_color = Color(0.5876768, 0.5455183, 0.1794259, 0.41960785)
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1070269565]
+position = Vector2(121, 38)
+offset = Vector2(-130, 0)
+
 [node name="Player" parent="." unique_id=758193243 instance=ExtResource("1_if7go")]
-position = Vector2(-639, -247)
+position = Vector2(-474, 325)
 
 [node name="Enemy" parent="." unique_id=1382487889 instance=ExtResource("2_82rjm")]
-position = Vector2(269, 273)
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1070269565]
-position = Vector2(-12, 15)
+position = Vector2(249, 325)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=669090948]
 layer = 10
 
 [node name="Hud" parent="UI" unique_id=1675746715 instance=ExtResource("3_fn8j5")]
-layout_direction = 0
-anchor_left = 0.44500002
-anchor_top = -0.43600002
-anchor_right = 0.44500002
-anchor_bottom = -0.43600002
-offset_left = -712.64
-offset_top = 268.528
-offset_right = -585.64
-offset_bottom = 333.528
 
 [node name="WorldBoundary" type="StaticBody2D" parent="." unique_id=1751845291]
 position = Vector2(-379, 34)
@@ -81,3 +78,23 @@ position = Vector2(-379, 34)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WorldBoundary" unique_id=819584883]
 position = Vector2(713, 628)
 shape = SubResource("RectangleShape2D_if7go")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=991770922]
+position = Vector2(992, 269)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("5_fn8j5")
+TargetScenePath = "res://Scenes/Level/Level2_Forest.tscn"
+TargetSpawnPoint = "SpawnLeft"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1903738604]
+position = Vector2(-398, -69)
+shape = SubResource("RectangleShape2D_lfkbx")
+debug_color = Color(0.9399353, 0.055541836, 0.5906923, 0.41960785)
+
+[node name="SpawnRight" type="Marker2D" parent="." unique_id=1204155558]
+position = Vector2(500, 325)
+
+[node name="CheckpointFlame" parent="." instance=ExtResource("6_cp")]
+position = Vector2(-310, 325)
