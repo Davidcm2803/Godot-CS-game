@@ -79,8 +79,8 @@ Toda la IA enemiga hereda de `EnemyAI` (`partial class`) con especialización or
     <td align="center" width="33%">
       <img src="docs/media/enemy_archdemon.gif" alt="ArchDemon" width="168" /><br />
       <strong>ArchDemon</strong><br />
-      <code>EnemyFlying</code><br />
-      <sub>Demonio aéreo de gran alcance con descarga oscura de 15 frames y reposicionamiento en altura. Impacto: frames 7-11 de 15.</sub>
+      <code>EnemyArchDemon</code><br />
+      <sub>Élite aéreo de largo alcance: dispara y rota descargas oscuras en 360° con ráfaga predictiva y Fase 2 en abanico de 3 proyectiles. Al hacerles Parry (Q), sus disparos rebotan directo hacia él.</sub>
     </td>
   </tr>
 </table>
@@ -97,7 +97,7 @@ Toda la IA enemiga hereda de `EnemyAI` (`partial class`) con especialización or
       <ul>
         <li><strong>Arena cerrada:</strong> las salidas de <code>Level7_BossArena.tscn</code> quedan bloqueadas hasta derrotar al jefe.</li>
         <li><strong>Barra fija de jefe:</strong> integrada en la parte superior central del HUD junto al sistema de postura.</li>
-        <li><strong>Hiper-armadura e inmunidad al jalón:</strong> inmune a interrupciones ligeras y al desplazamiento de <code>AttackB</code>; vulnerable a Parry preciso (frames 9-11 de 15) y ruptura de postura.</li>
+        <li><strong>Hiper-armadura e inmunidad al jalón:</strong> inmune a interrupciones ligeras y al desplazamiento de <code>AttackB</code>; vulnerable a Parry preciso (frames 10-11 de 15) y ruptura de postura.</li>
         <li><strong>Fase 2 (&lt;= 50% HP):</strong> aumenta velocidad de persecución, cadencia y daño de sus cortes.</li>
       </ul>
     </td>

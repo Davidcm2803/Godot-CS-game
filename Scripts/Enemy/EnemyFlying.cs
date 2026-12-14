@@ -28,12 +28,13 @@ public partial class EnemyFlying : EnemyAI
 	[Export] public float EvadeCooldown        { get; set; } = 2.0f;
 	[Export] public float EvadeTriggerDistance { get; set; } = 140f;
 
-	private Vector2 _spawnPos;
-	private Vector2 _patrolTarget;
-	private Vector2 _evadeVelocity;
-	private float   _hoverTime    = 0f;
-	private float   _evadeTimer   = 0f;
-	private float   _evadeCdTimer = 0f;
+	protected Vector2 _spawnPos;
+	protected Vector2 _patrolTarget;
+	protected Vector2 _evadeVelocity;
+	protected float   _hoverTime    = 0f;
+	protected float   _evadeTimer   = 0f;
+	protected float   _evadeCdTimer = 0f;
+	protected float   _chaseSide    = -1f; // histéresis de lado para no cruzar/voltear al pasar debajo
 
 	private static readonly RandomNumberGenerator _rng = new();
 
@@ -58,7 +59,7 @@ public partial class EnemyFlying : EnemyAI
 		_patrolTarget = ClampFlightPosition(_spawnPos + new Vector2(ox, oy));
 	}
 
-	private Vector2 ClampFlightPosition(Vector2 pos)
+	protected Vector2 ClampFlightPosition(Vector2 pos)
 	{
 		float minY = _spawnPos.Y - MinHeightAbove;
 		float maxY = _spawnPos.Y + MaxHeightBelow;
@@ -116,11 +117,8 @@ public partial class EnemyFlying : EnemyAI
 		Vector2 desired = dir * PatrolSpeed + new Vector2(0f, Mathf.Sin(_hoverTime * HoverSpeed) * HoverAmplitude);
 		Velocity = Velocity.MoveToward(desired, Acceleration * dt);
 
-		if (Mathf.Abs(dir.X) > 0.15f)
-		{
-			_facingDir = dir.X > 0 ? 1 : -1;
-			UpdateSpriteFacing();
-		}
+		if (Mathf.Abs(dir.X) > 0.2f)
+			SetFacingToward(_patrolTarget.X, deadzone: 28f);
 	}
 
 	protected override void StateIdle(float dt)
@@ -152,7 +150,11 @@ public partial class EnemyFlying : EnemyAI
 		Vector2 playerCenter = _player.GlobalPosition + new Vector2(0f, -40f);
 		float dx = playerCenter.X - GlobalPosition.X;
 
-		SetFacingToward(playerCenter.X);
+		// Histéresis lateral: solo cambia de lado si el jugador se alejó >= 55px al otro costado
+		if (dx > 55f) _chaseSide = -1f;
+		else if (dx < -55f) _chaseSide = 1f;
+
+		SetFacingToward(playerCenter.X, deadzone: 52f);
 
 		if (_playerInRange && _attackCdTimer <= 0f)
 		{
@@ -164,15 +166,14 @@ public partial class EnemyFlying : EnemyAI
 		// Si está en cooldown, mantiene altura diagonal sobre el jugador;
 		// si va a atacar, busca un punto de golpeo lateral limpio sin meterse encima de tu cara.
 		Vector2 desiredPos;
-		float side = dx >= 0 ? -1f : 1f;
 		if (_attackCdTimer > 0f)
 		{
-			desiredPos = ClampFlightPosition(playerCenter + new Vector2(side * 125f, -95f));
+			desiredPos = ClampFlightPosition(playerCenter + new Vector2(_chaseSide * 125f, -95f));
 		}
 		else
 		{
-			float strikeStandOff = Mathf.Clamp(AttackRange * 0.68f, 54f, 92f);
-			desiredPos = ClampFlightPosition(playerCenter + new Vector2(side * strikeStandOff, -14f));
+			float strikeStandOff = Mathf.Clamp(AttackRange * 0.68f, 54f, 108f);
+			desiredPos = ClampFlightPosition(playerCenter + new Vector2(_chaseSide * strikeStandOff, -14f));
 		}
 
 		Vector2 toGoal = desiredPos - GlobalPosition;
@@ -233,7 +234,7 @@ public partial class EnemyFlying : EnemyAI
 			_evadeCdTimer = 0.45f;
 	}
 
-	private void BeginEvade()
+	protected void BeginEvade()
 	{
 		_attackHitbox?.Deactivate();
 		_evadeTimer   = EvadeDuration;
@@ -244,14 +245,15 @@ public partial class EnemyFlying : EnemyAI
 		float vertY = (GlobalPosition.Y <= _spawnPos.Y - MinHeightAbove * 0.65f) ? 0.55f : -0.65f;
 		_evadeVelocity = new Vector2(awayX * 0.85f, vertY).Normalized() * EvadeSpeed;
 
-		_facingDir = -((int)awayX);
-		UpdateSpriteFacing();
-
 		// Breves i-frames y destello violeta-celeste durante la esquiva aérea
 		_hurtbox?.SetInvincible(EvadeDuration);
 		if (_sprite != null)
 			_sprite.Modulate = new Color(0.75f, 0.95f, 1.45f, 0.88f);
 
+		// Cambia primero a State.Evade ("Running" 128px) y LUEGO aplica el flip,
+		// evitando voltear 1 frame el sprite ancho de "Attack" (256px).
 		ChangeState(State.Evade);
+		_facingDir = -((int)awayX);
+		UpdateSpriteFacing("Running");
 	}
 }

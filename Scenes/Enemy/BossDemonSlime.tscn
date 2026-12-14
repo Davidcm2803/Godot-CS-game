@@ -459,7 +459,7 @@ animations = [{
 size = Vector2(96, 150)
 
 [sub_resource type="RectangleShape2D" id="Rect_atk"]
-size = Vector2(210, 140)
+size = Vector2(204, 128)
 
 [sub_resource type="RectangleShape2D" id="Rect_hurt"]
 size = Vector2(120, 155)
@@ -477,12 +477,12 @@ AggroRange = 950.0
 DeaggroRange = 1300.0
 AttackRange = 198.0
 AttackDamage = 25.0
-AttackHitStartFrame = 9
+AttackHitStartFrame = 10
 AttackHitEndFrame = 11
 PreAttackDuration = 0.2
 ParryStunDuration = 1.05
-AttackHitStart = 0.58
-AttackHitEnd = 0.92
+AttackHitStart = 0.83
+AttackHitEnd = 1.00
 AttackCooldown = 1.15
 KnockbackForce = 70.0
 MinPlayerSpacingX = 118.0
@@ -515,7 +515,7 @@ PostureDamage = 30.0
 OwnerTag = "enemy"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
-position = Vector2(105, -72)
+position = Vector2(122, -64)
 shape = SubResource("Rect_atk")
 
 [node name="Hurtbox" type="Area2D" parent="."]

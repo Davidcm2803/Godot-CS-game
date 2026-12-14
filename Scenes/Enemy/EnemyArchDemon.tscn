@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Enemy/EnemyFlying.cs" id="1_script"]
+[ext_resource type="Script" path="res://Scripts/Enemy/EnemyArchDemon.cs" id="1_script"]
 [ext_resource type="Script" uid="uid://87ltvyjd4ka3" path="res://Scripts/Systems/HealthSystem.cs" id="2_hp"]
 [ext_resource type="Script" uid="uid://0kw171s3ktao" path="res://Scripts/Systems/PostureSystem.cs" id="3_pos"]
 [ext_resource type="Script" uid="uid://c6pryjnxrp4fa" path="res://Scripts/Combat/Hitbox.cs" id="4_hit"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/ArchDemon/ArchDemonBasicAtk001-Sheet.png" id="7_tex"]
 [ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/ArchDemon/ArchDemonHurt001-Sheet.png" id="8_tex"]
 [ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/ArchDemon/ArchDemonDeath001-Sheet.png" id="9_tex"]
+[ext_resource type="PackedScene" path="res://Scenes/Attacks/EnemyDarkBolt.tscn" id="10_bolt"]
 
 [sub_resource type="AtlasTexture" id="Atlas_Idle_0"]
 atlas = ExtResource("6_tex")
@@ -262,7 +263,7 @@ animations = [{
 }],
 "loop": 0,
 "name": &"Attack",
-"speed": 14.0
+"speed": 11.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -315,7 +316,7 @@ animations = [{
 size = Vector2(58, 92)
 
 [sub_resource type="RectangleShape2D" id="Rect_atk"]
-size = Vector2(128, 80)
+size = Vector2(126, 84)
 
 [sub_resource type="RectangleShape2D" id="Rect_hurt"]
 size = Vector2(68, 96)
@@ -323,27 +324,36 @@ size = Vector2(68, 96)
 [node name="EnemyArchDemon" type="CharacterBody2D" groups=["enemy"]]
 collision_layer = 4
 script = ExtResource("1_script")
-PatrolRadiusX = 160.0
-PatrolRadiusY = 95.0
-MinHeightAbove = 140.0
-MaxHeightBelow = 160.0
+DarkBoltScene = ExtResource("10_bolt")
+BoltSpeed = 445.0
+BoltDamage = 19.0
+SpreadAngleDegrees = 16.0
+PreferredDistX = 185.0
+PreferredHeightAbove = 98.0
+Phase2HealthPercent = 0.55
+PatrolRadiusX = 180.0
+PatrolRadiusY = 100.0
+MinHeightAbove = 155.0
+MaxHeightBelow = 215.0
 CanEvade = true
-EvadeSpeed = 290.0
-EvadeCooldown = 2.8
-DefaultTargetHeightPixels = 104.0
-HealthBarOffsetY = -116.0
-PatrolSpeed = 80.0
-ChaseSpeed = 155.0
+EvadeSpeed = 365.0
+EvadeCooldown = 1.65
+EvadeTriggerDistance = 155.0
+DefaultTargetHeightPixels = 106.0
+HealthBarOffsetY = -118.0
+PatrolSpeed = 92.0
+ChaseSpeed = 205.0
 MinPlayerSpacingX = 0.0
-AggroRange = 360.0
-DeaggroRange = 460.0
-AttackRange = 140.0
-AttackDamage = 16.0
+AggroRange = 680.0
+DeaggroRange = 840.0
+AttackRange = 520.0
+AttackDamage = 20.0
 AttackHitStartFrame = 7
 AttackHitEndFrame = 11
+PreAttackDuration = 0.22
 AttackHitStart = 0.50
 AttackHitEnd = 0.85
-AttackCooldown = 1.0
+AttackCooldown = 0.88
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="."]
 centered = false
@@ -356,24 +366,25 @@ shape = SubResource("Rect_body")
 
 [node name="HealthSystem" type="Node" parent="."]
 script = ExtResource("2_hp")
-MaxHealth = 125.0
+MaxHealth = 220.0
 
 [node name="PostureSystem" type="Node" parent="."]
 script = ExtResource("3_pos")
-MaxPosture = 100.0
+MaxPosture = 130.0
 
 [node name="AttackHitbox" type="Area2D" parent="."]
+position = Vector2(0, -52.0)
 collision_layer = 64
 collision_mask = 8
 monitoring = false
 monitorable = false
 script = ExtResource("4_hit")
-Damage = 16.0
-PostureDamage = 15.0
+Damage = 20.0
+PostureDamage = 22.0
 OwnerTag = "enemy"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
-position = Vector2(70, -46.0)
+position = Vector2(105, 0)
 shape = SubResource("Rect_atk")
 
 [node name="Hurtbox" type="Area2D" parent="."]

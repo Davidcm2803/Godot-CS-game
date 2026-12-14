@@ -29,7 +29,8 @@ public partial class Hurtbox : Area2D
 
 	private float _invincibleTimer = 0f;
 
-	public bool IsInvincible => _invincibleTimer > 0f;
+	public bool IsInvincible          => _invincibleTimer > 0f;
+	public bool LastHitWasIntercepted { get; private set; } = false;
 
 	public override void _Ready()
 	{
@@ -52,6 +53,8 @@ public partial class Hurtbox : Area2D
 	/// <summary>Lo llama el Hitbox (o un proyectil) cuando el golpe conecta. Devuelve true si el golpe entró.</summary>
 	public bool ReceiveHit(float damage, float postureDamage, Vector2 hitPosition, Hitbox source = null)
 	{
+		LastHitWasIntercepted = false;
+
 		if (_health != null && _health.IsDead)
 			return false;
 
@@ -63,6 +66,7 @@ public partial class Hurtbox : Area2D
 
 		if (HitInterceptor != null && HitInterceptor(source))
 		{
+			LastHitWasIntercepted = true;
 			if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] golpe interceptado (parry)");
 			return false;
 		}

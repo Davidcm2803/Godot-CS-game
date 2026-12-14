@@ -339,6 +339,7 @@ def check_combat_invariants() -> None:
     player_anim = (ROOT / "Scripts" / "Player" / "PlayerAnimator.cs").read_text(encoding="utf-8")
     hurtbox = (ROOT / "Scripts" / "Combat" / "Hurtbox.cs").read_text(encoding="utf-8")
     checkpoint = (ROOT / "Scripts" / "Level" / "Checkpoint.cs").read_text(encoding="utf-8")
+    arch_demon = (ROOT / "Scripts" / "Enemy" / "EnemyArchDemon.cs").read_text(encoding="utf-8")
 
     checks = [
         ("if (_state == State.Dead) return;" in enemy_ai, "EnemyAI: State.Dead es estado estrictamente terminal"),
@@ -346,6 +347,7 @@ def check_combat_invariants() -> None:
         ("SceneTransition.GetLevelScenePath(this)" in checkpoint, "Checkpoint: usa GetLevelScenePath (seguro en _Ready)"),
         ("HasSuperArmor => true" in enemy_boss, "EnemyBoss: HasSuperArmor activo (no se corta su animación con golpes ligeros)"),
         ("CanBePulled => false" in enemy_boss, "EnemyBoss: inmune al jalón con clic derecho (CanBePulled=false)"),
+        ("class EnemyArchDemon : EnemyFlying" in arch_demon and "CustomVelocity" in arch_demon, "EnemyArchDemon: subclase POO con disparo rotatorio 360° y Fase 2"),
         ("enemyHitbox.IsActive" in player_parry and "IsAttackHitActive" in player_parry, "PlayerParry: exige hitbox activo en frames exactos (nunca parrea wind-up)"),
         ("_sprite.Frame         = 0;" in enemy_anim, "EnemyAnimator: reinicia Frame=0 al cambiar de animación"),
         ("_sprite.Frame         = 0;" in player_anim, "PlayerAnimator: reinicia Frame=0 al cambiar de animación"),
