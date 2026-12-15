@@ -74,6 +74,12 @@ public partial class EnemyAI
 	// Mueve al enemigo de un extremo al otro dentro del rango de patrulla
 	protected virtual void StatePatrol(float dt)
 	{
+		if (IsTutorialDummy)
+		{
+			RunTutorialStandby();
+			return;
+		}
+
 		// Si detecta al jugador, abandona la patrulla inmediatamente
 		if (_playerInSight) { ChangeState(State.Chase); return; }
 
@@ -100,6 +106,12 @@ public partial class EnemyAI
 	// Pausa en el extremo de la patrulla antes de invertir dirección
 	protected virtual void StateIdle(float dt)
 	{
+		if (IsTutorialDummy)
+		{
+			RunTutorialStandby();
+			return;
+		}
+
 		Velocity    = new Vector2(0f, Velocity.Y);
 		_idleTimer -= dt;
 
@@ -121,6 +133,12 @@ public partial class EnemyAI
 	// mientras el enemigo perseguía. Se quitó ese bloque.
 	protected virtual void StateChase(float dt)
 	{
+		if (IsTutorialDummy)
+		{
+			RunTutorialStandby();
+			return;
+		}
+
 		// Perdió de vista al jugador — vuelve a patrullar
 		if (_player == null || !_playerInSight) { ChangeState(State.Patrol); return; }
 
@@ -165,6 +183,20 @@ public partial class EnemyAI
 		float speed      = ChaseSpeed * (1f + closeBoost * 0.45f);
 
 		Velocity = new Vector2(_facingDir * speed, Velocity.Y);
+	}
+
+	/// <summary>
+	/// Modo tutorial inofensivo: permanece quieto en Idle mirando al jugador;
+	/// si TutorialParryTrainer es true, ataca en el sitio sin moverse ni hacer daño para practicar Parry (Q).
+	/// </summary>
+	protected void RunTutorialStandby()
+	{
+		Velocity = new Vector2(0f, Velocity.Y);
+		if (_player != null)
+			SetFacingToward(_player.GlobalPosition.X, deadzone: 24f);
+
+		if (TutorialParryTrainer && _playerInRange && _attackCdTimer <= 0f)
+			ChangeState(State.PreAttack);
 	}
 
 	// Gravedad estándar, con velocidad de caída limitada. EnemyFlying la

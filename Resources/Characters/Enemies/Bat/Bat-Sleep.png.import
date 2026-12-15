@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ffny555gup4k"
-path="res://.godot/imported/Bat-Attack2.png-f0b71d39da09b3e96d0507ba77f60905.ctex"
+uid="uid://dhblym5w3wtxk"
+path="res://.godot/imported/Bat-Sleep.png-622c7fbeb1495e692e559ebf08a0c7b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Themes/Bat/Bat-Attack2.png"
-dest_files=["res://.godot/imported/Bat-Attack2.png-f0b71d39da09b3e96d0507ba77f60905.ctex"]
+source_file="res://Resources/Characters/Enemies/Bat/Bat-Sleep.png"
+dest_files=["res://.godot/imported/Bat-Sleep.png-622c7fbeb1495e692e559ebf08a0c7b1.ctex"]
 
 [params]
 

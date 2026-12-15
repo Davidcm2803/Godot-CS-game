@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dkvrkc18ardt6"
-path="res://.godot/imported/Bat-Run.png-07e30153e6ae382d90283b7b772174b3.ctex"
+uid="uid://buy5pey4ljcym"
+path="res://.godot/imported/Bat-IdleFly.png-25b8f1b2e65f9bba503b329986f0be1a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Themes/Bat/Bat-Run.png"
-dest_files=["res://.godot/imported/Bat-Run.png-07e30153e6ae382d90283b7b772174b3.ctex"]
+source_file="res://Resources/Characters/Enemies/Bat/Bat-IdleFly.png"
+dest_files=["res://.godot/imported/Bat-IdleFly.png-25b8f1b2e65f9bba503b329986f0be1a.ctex"]
 
 [params]
 

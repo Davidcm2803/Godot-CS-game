@@ -33,7 +33,7 @@ Parry por frame exacto estilo Sekiro, ruptura de postura, jalón con cambio de l
 | **Onda de Espada** (`Clic Izq.`) | Tajo largo que dispara un proyectil de energía (`Onda`) desde la punta del arma con alcance controlado y colisión limpia que atraviesa plataformas saltables. |
 | **Jalón y Cambio de Lado** (`Clic Der.`) | Impacto cuerpo a cuerpo que engancha a cualquier enemigo común, lo arrastra hacia el lado contrario al que miras y lo empuja alejándolo. Los jefes son inmunes al desplazamiento. |
 | **Parry por Frame Exacto** (`Q`) | Ventana reactiva sincronizada con los frames reales de impacto del arma enemiga. Al acertar aplica hit-freeze, destello dorado, recupera postura propia, paraliza al atacante cuerpo a cuerpo y desvía flechas en el aire sin paralizar al arquero. |
-| **Dash Relámpago** (`L`) | Desplazamiento rápido de `240 px` con invencibilidad (i-frames) que atraviesa enemigos y frena únicamente ante muros frontales sólidos. |
+| **Dash Relámpago** (`Shift`) | Desplazamiento rápido de `240 px` con invencibilidad (i-frames) que atraviesa enemigos y frena únicamente ante muros frontales sólidos. |
 | **Combate Aéreo y Cancelación** | Saltar libremente sobre enemigos sin recibir daño por contacto, ataque aéreo dedicado (`NormalAttack`) y cancelación con retroceso al golpear de frente contra estructuras o bordes. |
 
 ---
@@ -155,9 +155,9 @@ Toda la IA enemiga hereda de `EnemyAI` (`partial class`) con especialización or
 | Saltar | `Espacio` / `W` | `Jump` |
 | Ataque de onda / Descansar en santuario | `Clic Izquierdo` | `attack` |
 | Ataque cuerpo a cuerpo con jalón | `Clic Derecho` | `attack_b` |
-| Ataque básico / aéreo | `E` | `normal_attack` |
+| Ataque básico / aéreo | `R` / `E` | `normal_attack` |
 | Parry (desvío y parálisis) | `Q` | `parry_` |
-| Dash con i-frames | `L` | `dash` |
+| Dash con i-frames | `Shift` | `dash` |
 | Usar poción roja (curación 100%) | `F` | `use_potion` |
 | Viaje rápido (en santuario) | `V` | `Key.V` |
 | Menú de pausa | `Esc` | `pause` |

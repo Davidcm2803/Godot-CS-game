@@ -35,6 +35,12 @@ public partial class EnemyAI
     // Duración mínima de parálisis cuando el jugador hace parry a este enemigo
     [Export] public float ParryStunDuration { get; set; } = 1.35f;
 
+    [ExportGroup("Tutorial")]
+    // Si true: enemigo de práctica inofensivo (0 daño, no camina, siempre mira al jugador)
+    [Export] public bool IsTutorialDummy      { get; set; } = false;
+    // Si true (junto a IsTutorialDummy): se queda quieto y solo lanza golpes de práctica (0 daño) para practicar Parry (Q)
+    [Export] public bool TutorialParryTrainer { get; set; } = false;
+
     [ExportGroup("Contact & Spacing (estilo Blasphemous)")]
     // Si true, tocar el cuerpo de un enemigo activo hace daño de contacto (50% del ataque)
     [Export] public bool  DealContactDamage       { get; set; } = true;
@@ -114,7 +120,8 @@ public partial class EnemyAI
 
         if (active)
         {
-            _attackHitbox.Damage = AttackDamage;
+            _attackHitbox.Damage        = IsTutorialDummy ? 0f : AttackDamage;
+            if (IsTutorialDummy) _attackHitbox.PostureDamage = 0f;
             _attackHitbox.Activate();
         }
         else if (_attackHitbox.IsActive)
@@ -300,6 +307,7 @@ public partial class EnemyAI
     /// </summary>
     protected virtual void ApplyBodySpacingAndContactDamage(float dt)
     {
+        if (IsTutorialDummy) return;
         if (_state == State.Dead || _state == State.Stunned || _state == State.Evade || IsBeingPulled) return;
         if (_player == null || !IsInstanceValid(_player)) return;
 

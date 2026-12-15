@@ -5,11 +5,11 @@
 [ext_resource type="Script" uid="uid://0kw171s3ktao" path="res://Scripts/Systems/PostureSystem.cs" id="3_pos"]
 [ext_resource type="Script" uid="uid://c6pryjnxrp4fa" path="res://Scripts/Combat/Hitbox.cs" id="4_hit"]
 [ext_resource type="Script" uid="uid://bxs2j0k1ah5hd" path="res://Scripts/Combat/Hurtbox.cs" id="5_hurt"]
-[ext_resource type="Texture2D" path="res://Resources/Themes/Bat/Bat-Attack1.png" id="6_atk"]
-[ext_resource type="Texture2D" path="res://Resources/Themes/Bat/Bat-Die.png" id="7_die"]
-[ext_resource type="Texture2D" path="res://Resources/Themes/Bat/Bat-Hurt.png" id="8_hrt"]
-[ext_resource type="Texture2D" path="res://Resources/Themes/Bat/Bat-IdleFly.png" id="9_idl"]
-[ext_resource type="Texture2D" path="res://Resources/Themes/Bat/Bat-Run.png" id="10_run"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Bat/Bat-Attack1.png" id="6_atk"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Bat/Bat-Die.png" id="7_die"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Bat/Bat-Hurt.png" id="8_hrt"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Bat/Bat-IdleFly.png" id="9_idl"]
+[ext_resource type="Texture2D" path="res://Resources/Characters/Enemies/Bat/Bat-Run.png" id="10_run"]
 
 [sub_resource type="AtlasTexture" id="Atlas_Attack_0"]
 atlas = ExtResource("6_atk")

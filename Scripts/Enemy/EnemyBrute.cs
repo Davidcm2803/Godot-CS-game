@@ -21,7 +21,7 @@ public partial class EnemyBrute : EnemyAI
 		bool inStrike = (AttackHitStartFrame >= 0 && AttackHitEndFrame >= AttackHitStartFrame && _sprite != null)
 			? (_sprite.Animation == "Attack" && _sprite.Frame >= Mathf.Max(0, AttackHitStartFrame - 1) && _sprite.Frame <= AttackHitEndFrame)
 			: (_attackTimer >= AttackHitStart * 0.6f && _attackTimer < AttackHitEnd);
-		bool tooClose = _player != null && Mathf.Abs(_player.GlobalPosition.X - GlobalPosition.X) <= Mathf.Max(MinPlayerSpacingX, 74f);
+		bool tooClose = IsTutorialDummy || (_player != null && Mathf.Abs(_player.GlobalPosition.X - GlobalPosition.X) <= Mathf.Max(MinPlayerSpacingX, 74f));
 		float vx = (inStrike && !tooClose) ? _facingDir * HeavyStepSpeed : Mathf.MoveToward(Velocity.X, 0f, 320f * dt);
 		Velocity = new Vector2(vx, Velocity.Y);
 

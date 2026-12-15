@@ -181,9 +181,9 @@ theme_override_font_sizes/font_size = 15
 text = "A / D           Moverse
 Espacio / W     Saltar
 Clic Izq.       Ataque de onda
-Clic Der.       Ataque cuerpo a cuerpo
-E               Ataque normal / aéreo
-L               Dash (invencible)
+Clic Der.       Jalar y cambiar de lado
+R / E           Ataque básico / aéreo
+Shift           Dash (invencible)
 Q               Parry
 F               Poción (cura 100% vida)
 Esc             Pausa"

@@ -71,6 +71,10 @@ public partial class Hurtbox : Area2D
 			return false;
 		}
 
+		// Golpes de práctica sin daño (dummies de tutorial): parreables, pero nunca lastiman si fallas
+		if (damage <= 0f && postureDamage <= 0f)
+			return false;
+
 		_health?.TakeDamage(damage);
 		if (DebugLogs) GD.Print($"[Hurtbox:{OwnerTag}] daño aplicado: {damage}");
 

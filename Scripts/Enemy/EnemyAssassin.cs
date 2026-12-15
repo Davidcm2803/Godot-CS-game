@@ -22,6 +22,13 @@ public partial class EnemyAssassin : EnemyAI
 
 	protected override void StateChase(float dt)
 	{
+		if (IsTutorialDummy)
+		{
+			_sprintRunTime = 0f;
+			RunTutorialStandby();
+			return;
+		}
+
 		if (_player == null || !_playerInSight)
 		{
 			_sprintRunTime = 0f;
@@ -79,9 +86,9 @@ public partial class EnemyAssassin : EnemyAI
 
 	protected override void StateAttack(float dt)
 	{
-		// Arremetida corta hacia adelante que se frena respetando MinPlayerSpacingX (no se pega encima)
+		// Arremetida corta hacia adelante (desactivada en dummies de tutorial para quedarse en su sitio)
 		float safeGap = Mathf.Max(MinPlayerSpacingX, 76f);
-		bool tooClose = _player != null && Mathf.Abs(_player.GlobalPosition.X - GlobalPosition.X) <= safeGap;
+		bool tooClose = IsTutorialDummy || (_player != null && Mathf.Abs(_player.GlobalPosition.X - GlobalPosition.X) <= safeGap);
 		if (_attackTimer < LungeDuration && !tooClose)
 		{
 			Velocity = new Vector2(_facingDir * LungeSpeed, Velocity.Y);

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bpnvdu3thfwam"
-path="res://.godot/imported/Bat-Attack1.png-07ccb0f9936664c683624334c15ce135.ctex"
+path="res://.godot/imported/Bat-Attack1.png-7fd1254dddfe9fb3eb6d705e67a0d897.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Themes/Bat/Bat-Attack1.png"
-dest_files=["res://.godot/imported/Bat-Attack1.png-07ccb0f9936664c683624334c15ce135.ctex"]
+source_file="res://Resources/Characters/Enemies/Bat/Bat-Attack1.png"
+dest_files=["res://.godot/imported/Bat-Attack1.png-7fd1254dddfe9fb3eb6d705e67a0d897.ctex"]
 
 [params]
 

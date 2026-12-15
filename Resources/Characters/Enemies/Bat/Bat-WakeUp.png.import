@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cc6qnytb5daxf"
-path="res://.godot/imported/Bat-Die.png-08de0e0398dd1ed63798ec7cf896f3cc.ctex"
+uid="uid://caitj4lcl6xh8"
+path="res://.godot/imported/Bat-WakeUp.png-4e5c779767b88e420da4f7740f4225a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Themes/Bat/Bat-Die.png"
-dest_files=["res://.godot/imported/Bat-Die.png-08de0e0398dd1ed63798ec7cf896f3cc.ctex"]
+source_file="res://Resources/Characters/Enemies/Bat/Bat-WakeUp.png"
+dest_files=["res://.godot/imported/Bat-WakeUp.png-4e5c779767b88e420da4f7740f4225a1.ctex"]
 
 [params]
 
