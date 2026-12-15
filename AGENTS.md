@@ -10,7 +10,7 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
   - `Scenes/Player/Player.tscn`
   - `Scenes/Enemy/Enemy.tscn`, `Scenes/Enemy/EnemyBat.tscn`, `Scenes/Enemy/BossDemonSlime.tscn`
   - `Scenes/Attacks/Projectile.tscn`
-  - `Scenes/Level/DemoLevel.tscn`, `Scenes/Level/Level2_Forest.tscn`, `Scenes/Level/Level3_AutumnWoods.tscn`, `Scenes/Level/Level4_Canyon.tscn`, `Scenes/Level/Level4_MountainDusk.tscn`, `Scenes/Level/level2.tscn`, `Scenes/Level/Level7_BossArena.tscn`
+  - `Scenes/Level/Level1_Valley.tscn`, `Scenes/Level/Level2_Forest.tscn`, `Scenes/Level/Level3_AutumnWoods.tscn`, `Scenes/Level/Level4_Canyon.tscn`, `Scenes/Level/Level5_MountainDusk.tscn`, `Scenes/Level/Level6_Cemetery.tscn`, `Scenes/Level/Level7_BossArena.tscn`
   - `Scenes/UI/HUD.tscn`, `Scenes/UI/PauseMenu.tscn`
 - `Scripts/` — Código C# (`.cs`), organizado por dominio:
   - `Scripts/Player/` — `PlayerController` dividido en *partial classes*: `PlayerController.cs` (núcleo/estados), `PlayerMovement.cs`, `PlayerCombat.cs`, `PlayerDash.cs`, `PlayerParry.cs`, `PlayerAnimator.cs`.
@@ -57,7 +57,7 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
 - Para que el piso se vea a la **misma altura visual** en todos los niveles (sin saltos de medio escalón al cambiar de escena), mantener `Ground_top_Y - Camera2D_Y = +287` (en viewport `1152×648`, el piso queda en `Y = 611` de pantalla, 37 px sobre el borde inferior).
 
 ### Input Map (`project.godot`)
-`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (L), `parry_` (Q), `use_potion` (F), `pause` (Esc).
+`move_left` (A), `move_right` (D), `Jump` (Espacio / W), `attack` (Clic izq.), `attack_b` (Clic der.), `normal_attack` (E), `dash` (Shift), `parry_` (Q), `use_potion` (F), `pause` (Esc).
 
 ---
 
@@ -69,8 +69,8 @@ Juego 2D de acción / combate cuerpo a cuerpo hecho en **Godot 4.7 (Mono / C#)**
   1. Compilar C#:
      `dotnet build "One Thunder.csproj" --nologo -v minimal`
   2. Probar que las escenas carguen sin errores en headless (usar el ejecutable de consola de Godot 4.7):
-     `godot --headless --path . --quit-after 30 "res://Scenes/Level/DemoLevel.tscn"`
-     `godot --headless --path . --quit-after 30 "res://Scenes/Level/level2.tscn"`
+     `godot --headless --path . --quit-after 30 "res://Scenes/Level/Level1_Valley.tscn"`
+     `godot --headless --path . --quit-after 30 "res://Scenes/Level/Level6_Cemetery.tscn"`
 - Si aparece un error de compilación o runtime, corrígelo antes de dar la tarea por terminada.
 - Al final, resume qué cambiaste (con rutas clicables) y qué debo probar yo en el editor de Godot.
 

@@ -44,7 +44,7 @@ size = Vector2(144, 20)
 [sub_resource type="RectangleShape2D" id="Rect_plat_4"]
 size = Vector2(192, 20)
 
-[node name="Level4_MountainDusk" type="Node2D"]
+[node name="Level5_MountainDusk" type="Node2D"]
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 
@@ -958,7 +958,7 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("10_exit")
-TargetScenePath = "res://Scenes/Level/level2.tscn"
+TargetScenePath = "res://Scenes/Level/Level6_Cemetery.tscn"
 TargetSpawnPoint = "SpawnLeft"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight"]

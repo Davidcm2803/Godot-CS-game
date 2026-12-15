@@ -1,0 +1,1028 @@
+[gd_scene format=3 uid="uid://ckvrqk3nrk3ms"]
+
+[ext_resource type="PackedScene" uid="uid://bre44dm48jugd" path="res://Scenes/Player/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://slruobkd445k" path="res://Scenes/Enemy/Enemy.tscn" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemy/EnemyGuard.tscn" id="3_guard"]
+[ext_resource type="PackedScene" uid="uid://cpgodd8nodat0" path="res://Scenes/UI/HUD.tscn" id="9_hud"]
+[ext_resource type="Script" uid="uid://dek11lrt3a12m" path="res://Scripts/Level/LevelExit.cs" id="10_exit"]
+[ext_resource type="Script" uid="uid://d1ihlhiwcyrh1" path="res://Scripts/Level/LevelCamera.cs" id="11_cam"]
+[ext_resource type="Texture2D" uid="uid://bqgvml2nbghoj" path="res://Resources/Themes/GroundTiles/grass_tileset.png" id="12_tiles"]
+[ext_resource type="Texture2D" uid="uid://cuqvye4rja8sd" path="res://Resources/Themes/ForestTiles/Background_0.png" id="13_bg0"]
+[ext_resource type="Texture2D" uid="uid://djly18ehnckqf" path="res://Resources/Themes/ForestTiles/Background_1.png" id="14_bg1"]
+[ext_resource type="Texture2D" uid="uid://db5e2algc12bn" path="res://Resources/Themes/ForestTiles/Grass_background_2.png" id="15_gb2"]
+[ext_resource type="Texture2D" uid="uid://dvp41kjavj5st" path="res://Resources/Themes/ForestTiles/Grass_background_1.png" id="16_gb1"]
+[ext_resource type="Texture2D" uid="uid://cpqng0pgec8u1" path="res://Resources/Themes/ForestTiles/Tiles.png" id="17_ftiles"]
+[ext_resource type="Texture2D" uid="uid://7vhch7dqccrr" path="res://Resources/Themes/ForestTiles/brush.png" id="18_brush"]
+[ext_resource type="PackedScene" path="res://Scenes/Level/CheckpointFlame.tscn" id="19_cp"]
+
+[sub_resource type="StyleBoxFlat" id="Style_sign"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.05, 0.06, 0.1, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.76, 0.56, 0.24, 0.88)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="RectangleShape2D" id="Rect_ground"]
+size = Vector2(2820, 64)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_0"]
+size = Vector2(144, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_1"]
+size = Vector2(192, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_plat_2"]
+size = Vector2(144, 20)
+
+[sub_resource type="RectangleShape2D" id="Rect_wall"]
+size = Vector2(80, 760)
+
+[sub_resource type="RectangleShape2D" id="Rect_exit"]
+size = Vector2(70, 500)
+
+[node name="DemoLevel" type="Node2D" unique_id=1167878328]
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=985435808]
+
+[node name="NightSky" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1375769468]
+motion_scale = Vector2(0.12, 1)
+motion_mirroring = Vector2(1267.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/NightSky" unique_id=594534420]
+modulate = Color(0.95, 0.98, 1, 1)
+position = Vector2(0, -32)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("13_bg0")
+centered = false
+
+[node name="GothicRuins" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1046468847]
+motion_scale = Vector2(0.28, 1)
+motion_mirroring = Vector2(1267.2, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/GothicRuins" unique_id=412622549]
+modulate = Color(0.92, 0.94, 1, 1)
+position = Vector2(0, -18)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("14_bg1")
+centered = false
+
+[node name="ForestFoliage" type="ParallaxLayer" parent="ParallaxBackground" unique_id=1292529552]
+motion_scale = Vector2(0.52, 1)
+motion_mirroring = Vector2(1742.4, 0)
+
+[node name="Sprite_0" type="Sprite2D" parent="ParallaxBackground/ForestFoliage" unique_id=381933976]
+modulate = Color(0.88, 0.94, 0.88, 1)
+position = Vector2(0, -14)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("15_gb2")
+centered = false
+
+[node name="Sprite_1" type="Sprite2D" parent="ParallaxBackground/ForestFoliage" unique_id=1591178166]
+modulate = Color(0.88, 0.94, 0.88, 1)
+position = Vector2(580.8, -14)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("16_gb1")
+centered = false
+
+[node name="Sprite_2" type="Sprite2D" parent="ParallaxBackground/ForestFoliage" unique_id=1641350468]
+modulate = Color(0.88, 0.94, 0.88, 1)
+position = Vector2(1161.6, -14)
+scale = Vector2(1.65, 1.65)
+texture = ExtResource("15_gb2")
+centered = false
+
+[node name="Decorations" type="Node2D" parent="." unique_id=1556603521]
+
+[node name="Fence_0" type="Sprite2D" parent="Decorations" unique_id=172694245]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(190, 532)
+scale = Vector2(2, 2)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(0, 243, 64, 79)
+
+[node name="Fence_1" type="Sprite2D" parent="Decorations" unique_id=117873236]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(440, 532)
+scale = Vector2(2, 2)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(0, 243, 64, 79)
+
+[node name="Fence_2" type="Sprite2D" parent="Decorations" unique_id=1384976282]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(1240, 532)
+scale = Vector2(2, 2)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(0, 243, 64, 79)
+
+[node name="Fence_3" type="Sprite2D" parent="Decorations" unique_id=282356836]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(2320, 532)
+scale = Vector2(2, 2)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(0, 243, 64, 79)
+
+[node name="Pillar_0" type="Sprite2D" parent="Decorations" unique_id=2084819128]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(320, 536)
+scale = Vector2(2.35, 2.35)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(256, 32, 34, 64)
+
+[node name="Pillar_1" type="Sprite2D" parent="Decorations" unique_id=565968252]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(810, 536)
+scale = Vector2(2.35, 2.35)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(256, 32, 34, 64)
+
+[node name="Pillar_2" type="Sprite2D" parent="Decorations" unique_id=489749863]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(1560, 536)
+scale = Vector2(2.35, 2.35)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(256, 32, 34, 64)
+
+[node name="Pillar_3" type="Sprite2D" parent="Decorations" unique_id=1288300905]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(2480, 536)
+scale = Vector2(2.35, 2.35)
+texture = ExtResource("17_ftiles")
+region_enabled = true
+region_rect = Rect2(256, 32, 34, 64)
+
+[node name="Bush_0" type="Sprite2D" parent="Decorations" unique_id=1334633541]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(640, 564)
+scale = Vector2(1.05, 1.05)
+texture = ExtResource("18_brush")
+region_enabled = true
+region_rect = Rect2(0, 0, 224, 96)
+
+[node name="Bush_1" type="Sprite2D" parent="Decorations" unique_id=119655825]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(1440, 564)
+scale = Vector2(1.05, 1.05)
+texture = ExtResource("18_brush")
+region_enabled = true
+region_rect = Rect2(0, 0, 224, 96)
+
+[node name="Bush_2" type="Sprite2D" parent="Decorations" unique_id=1935722865]
+modulate = Color(0.84, 0.88, 0.92, 0.92)
+z_index = -2
+position = Vector2(2100, 564)
+scale = Vector2(1.05, 1.05)
+texture = ExtResource("18_brush")
+region_enabled = true
+region_rect = Rect2(0, 0, 224, 96)
+
+[node name="TutorialSigns" type="Node2D" parent="." unique_id=1596043609]
+
+[node name="SignMove" type="PanelContainer" parent="TutorialSigns" unique_id=967950834]
+z_index = -1
+offset_left = 70.0
+offset_top = 295.0
+offset_right = 490.0
+offset_bottom = 305.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_sign")
+
+[node name="VBox" type="VBoxContainer" parent="TutorialSigns/SignMove" unique_id=1157925214]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="TutorialSigns/SignMove/VBox" unique_id=177287163]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 15
+text = "MOVIMIENTO Y DASH"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="TutorialSigns/SignMove/VBox" unique_id=1418514890]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "[A / D] Moverse   |   [Espacio / W] Saltar
+[Shift] Dash rapido con invencibilidad"
+horizontal_alignment = 1
+
+[node name="SignCombat" type="PanelContainer" parent="TutorialSigns" unique_id=584108178]
+z_index = -1
+offset_left = 845.0
+offset_top = 265.0
+offset_right = 1235.0
+offset_bottom = 275.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_sign")
+
+[node name="VBox" type="VBoxContainer" parent="TutorialSigns/SignCombat" unique_id=652960017]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="TutorialSigns/SignCombat/VBox" unique_id=1843315967]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 15
+text = "ATAQUES  (Tutorial opcional - sin dano)"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="TutorialSigns/SignCombat/VBox" unique_id=807704935]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "[Clic Izq.] Ataque de onda a distancia
+[Clic Der.] Jala y cambia de lado al enemigo
+[R / E] Ataque basico y aereo"
+horizontal_alignment = 1
+
+[node name="SignParry" type="PanelContainer" parent="TutorialSigns" unique_id=155950776]
+z_index = -1
+offset_left = 1605.0
+offset_top = 285.0
+offset_right = 2000.0
+offset_bottom = 295.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_sign")
+
+[node name="VBox" type="VBoxContainer" parent="TutorialSigns/SignParry" unique_id=1230796082]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="TutorialSigns/SignParry/VBox" unique_id=636151976]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 15
+text = "PARRY  (Tutorial opcional - sin dano)"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="TutorialSigns/SignParry/VBox" unique_id=857356818]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "Pulsa [Q] justo cuando el arma vaya a impactar
+Paraliza al enemigo y recupera tu postura"
+horizontal_alignment = 1
+
+[node name="SignEnd" type="PanelContainer" parent="TutorialSigns" unique_id=1342945293]
+z_index = -1
+offset_left = 2215.0
+offset_top = 305.0
+offset_right = 2595.0
+offset_bottom = 315.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_sign")
+
+[node name="VBox" type="VBoxContainer" parent="TutorialSigns/SignEnd" unique_id=2653601]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="TutorialSigns/SignEnd/VBox" unique_id=5638688]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.44, 1)
+theme_override_font_sizes/font_size = 15
+text = "SANTUARIO Y POCION"
+horizontal_alignment = 1
+
+[node name="Body" type="Label" parent="TutorialSigns/SignEnd/VBox" unique_id=1806625508]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "[F] Pocion (cura 100%)   |   [Esc] Pausa
+Avanza a la derecha para entrar al Bosque ->"
+horizontal_alignment = 1
+
+[node name="Ground" type="StaticBody2D" parent="." unique_id=2018470402]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground" unique_id=559017410]
+position = Vector2(1350, 643)
+shape = SubResource("Rect_ground")
+
+[node name="G_0" type="Sprite2D" parent="Ground" unique_id=1546815626]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(0, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_1" type="Sprite2D" parent="Ground" unique_id=19321035]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(48, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_2" type="Sprite2D" parent="Ground" unique_id=816066757]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(96, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_3" type="Sprite2D" parent="Ground" unique_id=529632934]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(144, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_4" type="Sprite2D" parent="Ground" unique_id=502798390]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(192, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_5" type="Sprite2D" parent="Ground" unique_id=983887780]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(240, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_6" type="Sprite2D" parent="Ground" unique_id=1736516489]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(288, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_7" type="Sprite2D" parent="Ground" unique_id=204818364]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(336, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_8" type="Sprite2D" parent="Ground" unique_id=1400431171]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(384, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_9" type="Sprite2D" parent="Ground" unique_id=2113889851]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(432, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_10" type="Sprite2D" parent="Ground" unique_id=2011926806]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(480, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_11" type="Sprite2D" parent="Ground" unique_id=14859656]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(528, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_12" type="Sprite2D" parent="Ground" unique_id=1998526474]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(576, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_13" type="Sprite2D" parent="Ground" unique_id=2034547160]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(624, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_14" type="Sprite2D" parent="Ground" unique_id=694625852]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(672, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_15" type="Sprite2D" parent="Ground" unique_id=701826536]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(720, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_16" type="Sprite2D" parent="Ground" unique_id=124262259]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(768, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_17" type="Sprite2D" parent="Ground" unique_id=1273792776]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(816, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_18" type="Sprite2D" parent="Ground" unique_id=682398499]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(864, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_19" type="Sprite2D" parent="Ground" unique_id=1608605157]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(912, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_20" type="Sprite2D" parent="Ground" unique_id=1577881858]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(960, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_21" type="Sprite2D" parent="Ground" unique_id=192874690]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1008, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_22" type="Sprite2D" parent="Ground" unique_id=720651967]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1056, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_23" type="Sprite2D" parent="Ground" unique_id=1855547186]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1104, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_24" type="Sprite2D" parent="Ground" unique_id=1671328299]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1152, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_25" type="Sprite2D" parent="Ground" unique_id=820081134]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1200, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_26" type="Sprite2D" parent="Ground" unique_id=1849125771]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1248, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_27" type="Sprite2D" parent="Ground" unique_id=1102702964]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1296, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_28" type="Sprite2D" parent="Ground" unique_id=1030014333]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1344, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_29" type="Sprite2D" parent="Ground" unique_id=511719581]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1392, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_30" type="Sprite2D" parent="Ground" unique_id=295296915]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1440, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_31" type="Sprite2D" parent="Ground" unique_id=789764989]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1488, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_32" type="Sprite2D" parent="Ground" unique_id=256107557]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1536, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_33" type="Sprite2D" parent="Ground" unique_id=1841357406]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1584, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_34" type="Sprite2D" parent="Ground" unique_id=677647527]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1632, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_35" type="Sprite2D" parent="Ground" unique_id=639930286]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1680, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_36" type="Sprite2D" parent="Ground" unique_id=1197071915]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1728, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_37" type="Sprite2D" parent="Ground" unique_id=35243709]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1776, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_38" type="Sprite2D" parent="Ground" unique_id=718228925]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1824, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_39" type="Sprite2D" parent="Ground" unique_id=963755624]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1872, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_40" type="Sprite2D" parent="Ground" unique_id=217859304]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1920, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_41" type="Sprite2D" parent="Ground" unique_id=583207069]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(1968, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_42" type="Sprite2D" parent="Ground" unique_id=134917945]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2016, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_43" type="Sprite2D" parent="Ground" unique_id=1036688895]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2064, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_44" type="Sprite2D" parent="Ground" unique_id=1338823535]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2112, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_45" type="Sprite2D" parent="Ground" unique_id=1978613363]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2160, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_46" type="Sprite2D" parent="Ground" unique_id=1903341629]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2208, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_47" type="Sprite2D" parent="Ground" unique_id=271987487]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2256, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_48" type="Sprite2D" parent="Ground" unique_id=1677971990]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2304, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_49" type="Sprite2D" parent="Ground" unique_id=1682284277]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2352, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_50" type="Sprite2D" parent="Ground" unique_id=535690833]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2400, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_51" type="Sprite2D" parent="Ground" unique_id=824840597]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2448, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_52" type="Sprite2D" parent="Ground" unique_id=806266290]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2496, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_53" type="Sprite2D" parent="Ground" unique_id=1481811504]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2544, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_54" type="Sprite2D" parent="Ground" unique_id=422555315]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2592, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_55" type="Sprite2D" parent="Ground" unique_id=523371753]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2640, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_56" type="Sprite2D" parent="Ground" unique_id=1566073828]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2688, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="G_57" type="Sprite2D" parent="Ground" unique_id=1065637532]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(2736, 596)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="Platforms" type="Node2D" parent="." unique_id=282048887]
+
+[node name="Plat_0" type="StaticBody2D" parent="Platforms" unique_id=441314017 groups=["platform"]]
+position = Vector2(600, 500)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Plat_0" unique_id=2067034774]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_0")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Plat_0" unique_id=85312938]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-72, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Plat_0" unique_id=850153693]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-24, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Plat_0" unique_id=438501400]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(24, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="Plat_1" type="StaticBody2D" parent="Platforms" unique_id=29185851 groups=["platform"]]
+position = Vector2(1420, 485)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Plat_1" unique_id=105055488]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_1")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Plat_1" unique_id=390787795]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-96, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Plat_1" unique_id=1521221799]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-48, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Plat_1" unique_id=2128697484]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(0, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_3" type="Sprite2D" parent="Platforms/Plat_1" unique_id=788592469]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(48, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="Plat_2" type="StaticBody2D" parent="Platforms" unique_id=1202512676 groups=["platform"]]
+position = Vector2(2140, 495)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/Plat_2" unique_id=1912507567]
+position = Vector2(0, 10)
+shape = SubResource("Rect_plat_2")
+one_way_collision = true
+
+[node name="T_0" type="Sprite2D" parent="Platforms/Plat_2" unique_id=1297079788]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-72, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_1" type="Sprite2D" parent="Platforms/Plat_2" unique_id=1828967635]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(-24, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="T_2" type="Sprite2D" parent="Platforms/Plat_2" unique_id=724034170]
+modulate = Color(0.76, 0.86, 0.78, 1)
+position = Vector2(24, -15)
+scale = Vector2(3, 3)
+texture = ExtResource("12_tiles")
+centered = false
+region_enabled = true
+region_rect = Rect2(48, 0, 16, 19)
+
+[node name="Walls" type="Node2D" parent="." unique_id=1956516511]
+
+[node name="WallLeft" type="StaticBody2D" parent="Walls" unique_id=1183221452]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallLeft" unique_id=1806093190]
+position = Vector2(-40, 324)
+shape = SubResource("Rect_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="Walls" unique_id=1353421561]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/WallRight" unique_id=935712485]
+position = Vector2(2740, 324)
+shape = SubResource("Rect_wall")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1609150934]
+position = Vector2(576, 324)
+script = ExtResource("11_cam")
+LevelRightLimit = 2700
+
+[node name="Player" parent="." unique_id=1073061313 instance=ExtResource("1_player")]
+position = Vector2(160, 611)
+
+[node name="CheckpointFlame" parent="." unique_id=753418 instance=ExtResource("19_cp")]
+position = Vector2(320, 611)
+CheckpointDisplayName = "Bosque del Inicio"
+
+[node name="EnemyDummyCombat" parent="." unique_id=1201031389 instance=ExtResource("3_guard")]
+position = Vector2(1040, 611)
+AttackDamage = 0.0
+IsTutorialDummy = true
+DealContactDamage = false
+AggroRange = 520.0
+DeaggroRange = 640.0
+
+[node name="EnemyDummyParry" parent="." unique_id=1684136280 instance=ExtResource("2_enemy")]
+position = Vector2(1800, 611)
+AttackDamage = 0.0
+AttackCooldown = 1.35
+IsTutorialDummy = true
+TutorialParryTrainer = true
+DealContactDamage = false
+AggroRange = 520.0
+DeaggroRange = 640.0
+AttackRange = 175.0
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=562930666]
+layer = 10
+
+[node name="Hud" parent="UI" unique_id=751191212 instance=ExtResource("9_hud")]
+
+[node name="SpawnLeft" type="Marker2D" parent="." unique_id=1722202426]
+position = Vector2(160, 611)
+
+[node name="SpawnRight" type="Marker2D" parent="." unique_id=2004886283]
+position = Vector2(2520, 611)
+
+[node name="ExitRight" type="Area2D" parent="." unique_id=281761067]
+position = Vector2(2670, 360)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("10_exit")
+TargetScenePath = "res://Scenes/Level/Level2_Forest.tscn"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight" unique_id=43277119]
+shape = SubResource("Rect_exit")

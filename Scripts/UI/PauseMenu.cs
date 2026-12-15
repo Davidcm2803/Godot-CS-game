@@ -7,7 +7,7 @@ using Godot;
 /// </summary>
 public partial class PauseMenu : Control
 {
-	[Export] public string FirstLevelPath { get; set; } = "res://Scenes/Level/DemoLevel.tscn";
+	[Export] public string FirstLevelPath { get; set; } = "res://Scenes/Level/Level1_Valley.tscn";
 
 	private Control       _mainPage;
 	private Control       _controlsPage;

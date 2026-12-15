@@ -137,13 +137,13 @@ Toda la IA enemiga hereda de `EnemyAI` (`partial class`) con especialización or
 
 | # | Zona | Escena | Características |
 | :---: | :--- | :--- | :--- |
-| 1 | **Valle de Cascadas** | `Scenes/Level/DemoLevel.tscn` | Inicio, santuario inicial (`CheckpointFlame`) y primer duelo contra NightBorne. |
+| 1 | **Valle de Cascadas** | `Scenes/Level/Level1_Valley.tscn` | Día soleado, santuario inicial (`CheckpointFlame`), parallax y tutorial opcional sin daño. |
 | 2 | **Bosque Dorado** | `Scenes/Level/Level2_Forest.tscn` | Escenario amplio con parallax multicapa, plataformas escalonadas, Ratcher, Guard y NightBorne. |
-| 3 | **Bosque en Ocaso** | `Scenes/Level/Level3_AutumnWoods.tscn` | Introducción de enemigos voladores (`Bat`) combinados con arqueros y cuerpo a cuerpo. |
-| 4 | **Cañón al Atardecer** | `Scenes/Level/Level4_Canyon.tscn` | Combate vertical con `Guard`, `Elite`, `Bat` y `Ratcher`. |
-| 5 | **Cordillera Crepuscular** | `Scenes/Level/Level4_MountainDusk.tscn` | Santuario intermedio (`CheckpointMountain`) y aparición del `ArchDemon`. |
-| 6 | **Cementerio Nocturno** | `Scenes/Level/level2.tscn` | Antesala oscura antes de la arena del jefe. |
-| 7 | **Arena del Demon Slime** | `Scenes/Level/Level7_BossArena.tscn` | Combate final bloqueado contra el jefe `BossDemonSlime`. |
+| 3 | **Bosque en Ocaso** | `Scenes/Level/Level3_AutumnWoods.tscn` | Tarde otoñal: enemigos voladores (`Bat`) combinados con arqueros y cuerpo a cuerpo. |
+| 4 | **Cañón al Atardecer** | `Scenes/Level/Level4_Canyon.tscn` | Atardecer con combate vertical: `Guard`, `Elite`, `Bat` y `Ratcher`. |
+| 5 | **Cordillera Crepuscular** | `Scenes/Level/Level5_MountainDusk.tscn` | Crepúsculo, santuario intermedio (`CheckpointMountain`) y aparición del `ArchDemon`. |
+| 6 | **Cementerio Nocturno** | `Scenes/Level/Level6_Cemetery.tscn` | Noche lunar con parallax gótico, viaductos de piedra completos y 4 enemigos antes del jefe. |
+| 7 | **Arena del Demon Slime** | `Scenes/Level/Level7_BossArena.tscn` | Eclipse carmesí: combate final bloqueado contra el jefe `BossDemonSlime`. |
 
 ---
 
@@ -155,7 +155,7 @@ Toda la IA enemiga hereda de `EnemyAI` (`partial class`) con especialización or
 | Saltar | `Espacio` / `W` | `Jump` |
 | Ataque de onda / Descansar en santuario | `Clic Izquierdo` | `attack` |
 | Ataque cuerpo a cuerpo con jalón | `Clic Derecho` | `attack_b` |
-| Ataque básico / aéreo | `R` / `E` | `normal_attack` |
+| Ataque básico / aéreo | `E` | `normal_attack` |
 | Parry (desvío y parálisis) | `Q` | `parry_` |
 | Dash con i-frames | `Shift` | `dash` |
 | Usar poción roja (curación 100%) | `F` | `use_potion` |
@@ -222,7 +222,7 @@ dotnet build "One Thunder.csproj" --nologo -v minimal
 python tools/verify_project.py
 
 # 3. Validar carga sin errores en modo headless de Godot 4.7 Mono
-godot --headless --path . --quit-after 30 "res://Scenes/Level/DemoLevel.tscn"
+godot --headless --path . --quit-after 30 "res://Scenes/Level/Level1_Valley.tscn"
 godot --headless --path . --quit-after 30 "res://Scenes/Level/Level7_BossArena.tscn"
 ```
 

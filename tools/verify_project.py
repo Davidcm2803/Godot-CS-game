@@ -31,12 +31,12 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 PLAYABLE_LEVELS = [
-    "DemoLevel.tscn",
+    "Level1_Valley.tscn",
     "Level2_Forest.tscn",
     "Level3_AutumnWoods.tscn",
     "Level4_Canyon.tscn",
-    "Level4_MountainDusk.tscn",
-    "level2.tscn",
+    "Level5_MountainDusk.tscn",
+    "Level6_Cemetery.tscn",
     "Level7_BossArena.tscn",
 ]
 
@@ -47,6 +47,7 @@ EXPECTED_GROUND_MINUS_CAMERA = 287.0
 TILESET_OVERHANG = {
     "grass_tileset.png": 15.0,
     "rock_tileset.png": 12.0,
+    "ForestTiles/Tiles.png": 8.0,
 }
 
 PLAYER_ONESHOT_ANIMS = {"Attack", "AttackB", "NormalAttack", "Dash", "Parry", "Hurt", "Death"}
@@ -202,21 +203,29 @@ def check_levels() -> None:
         else:
             ok(f"{level_name}: {len(grounded_entities)} entidades terrestres alineadas en Y={ground_top_y:.0f}")
 
-        # 2c. Tile overhang check (only for tile-based wide levels)
+        # 2c. Tile overhang check (detecta el tileset realmente usado por G_0)
         if g_tile_ys:
+            ext_map = {
+                eid: path
+                for path, eid in re.findall(
+                    r'\[ext_resource [^\]]*path="res://([^"]+)"[^\]]*id="([^"]+)"\]', txt
+                )
+            }
+            g0_tex = re.search(r'\[node name="G_0"[\s\S]*?texture = ExtResource\("([^"]+)"\)', txt)
+            g0_path = ext_map.get(g0_tex.group(1), "") if g0_tex else ""
             detected_tileset = None
             for ts_name in TILESET_OVERHANG:
-                if ts_name in txt:
+                if ts_name in g0_path:
                     detected_tileset = ts_name
                     break
             if detected_tileset:
                 overhang = TILESET_OVERHANG[detected_tileset]
                 expected_g_y = ground_top_y - overhang
                 expected_t_y = -overhang
-                if all(abs(y - expected_g_y) <= 0.5 for y in g_tile_ys) and all(
-                    abs(y - expected_t_y) <= 0.5 for y in t_tile_ys
-                ):
-                    ok(f"{level_name}: tiles ({detected_tileset}) G_y={expected_g_y:.0f}, T_y={expected_t_y:.0f}")
+                g_ok = all(abs(y - expected_g_y) <= 0.5 for y in g_tile_ys)
+                t_ok = (not t_tile_ys) or all(abs(y - expected_t_y) <= 0.5 for y in t_tile_ys)
+                if g_ok and t_ok:
+                    ok(f"{level_name}: suelo ({detected_tileset}) G_y={expected_g_y:.0f}")
                 else:
                     fail(
                         f"{level_name}: tiles desalineados para {detected_tileset}: "

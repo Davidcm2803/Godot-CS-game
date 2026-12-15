@@ -900,7 +900,7 @@ collision_layer = 0
 collision_mask = 2
 monitorable = false
 script = ExtResource("10_exit")
-TargetScenePath = "res://Scenes/Level/Level4_MountainDusk.tscn"
+TargetScenePath = "res://Scenes/Level/Level5_MountainDusk.tscn"
 TargetSpawnPoint = "SpawnLeft"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitRight"]

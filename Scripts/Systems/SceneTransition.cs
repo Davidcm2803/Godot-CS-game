@@ -26,7 +26,7 @@ public partial class SceneTransition : Node
 	public float SavedHealth         { get; private set; } = 100f;
 	public int   SavedPotions        { get; private set; } = 1;
 
-	public string CheckpointScenePath { get; private set; } = "res://Scenes/Level/DemoLevel.tscn";
+	public string CheckpointScenePath { get; private set; } = "res://Scenes/Level/Level1_Valley.tscn";
 	public string CheckpointNodeName  { get; private set; } = "CheckpointFlame";
 
 	public bool IsTransitioning { get; private set; } = false;
@@ -39,12 +39,12 @@ public partial class SceneTransition : Node
 
 	private static readonly Dictionary<string, string> SceneDisplayNames = new()
 	{
-		{ "res://Scenes/Level/DemoLevel.tscn",          "VALLE DE CASCADAS" },
+		{ "res://Scenes/Level/Level1_Valley.tscn",      "VALLE DE CASCADAS" },
 		{ "res://Scenes/Level/Level2_Forest.tscn",      "BOSQUE DORADO" },
 		{ "res://Scenes/Level/Level3_AutumnWoods.tscn", "BOSQUE EN OCASO" },
 		{ "res://Scenes/Level/Level4_Canyon.tscn",      "CAÑÓN AL ATARDECER" },
-		{ "res://Scenes/Level/Level4_MountainDusk.tscn","CORDILLERA CREPUSCULAR" },
-		{ "res://Scenes/Level/level2.tscn",             "CEMENTERIO NOCTURNO" },
+		{ "res://Scenes/Level/Level5_MountainDusk.tscn","CORDILLERA CREPUSCULAR" },
+		{ "res://Scenes/Level/Level6_Cemetery.tscn",    "CEMENTERIO NOCTURNO" },
 		{ "res://Scenes/Level/Level7_BossArena.tscn",   "ARENA DEL DEMON SLIME" },
 	};
 
@@ -55,7 +55,7 @@ public partial class SceneTransition : Node
 		CurrentScenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
 
 		// Checkpoint inicial disponible desde el arranque
-		DiscoverCheckpoint("Valle de Cascadas", "res://Scenes/Level/DemoLevel.tscn", "CheckpointFlame");
+		DiscoverCheckpoint("Valle de Cascadas", "res://Scenes/Level/Level1_Valley.tscn", "CheckpointFlame");
 
 		BuildOverlayUI();
 	}
@@ -215,7 +215,7 @@ public partial class SceneTransition : Node
 		RespawnAllEnemies();
 		PendingSpawnPoint = CheckpointNodeName;
 		string target = string.IsNullOrEmpty(CheckpointScenePath)
-			? "res://Scenes/Level/DemoLevel.tscn"
+			? "res://Scenes/Level/Level1_Valley.tscn"
 			: CheckpointScenePath;
 		RunTransition(target, "Descansando...", isRest: true);
 	}
