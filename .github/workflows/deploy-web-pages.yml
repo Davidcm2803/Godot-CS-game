@@ -1,0 +1,90 @@
+name: Deploy One Thunder Web Demo (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - produccion-test
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python & verify scenes
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run automated scene & combat checks
+        run: python tools/verify_project.py
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install WebAssembly workload (wasm-tools)
+        run: dotnet workload install wasm-tools
+
+      - name: Restore & build game project
+        run: |
+          dotnet restore OneThunder.csproj
+          dotnet build OneThunder.csproj -c Release --no-restore
+
+      - name: Publish 2dog WebAssembly bundle
+        run: dotnet publish OneThunder.web -c Release
+
+      - name: Prepare static Pages bundle (with .nojekyll)
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUNDLE_DIR=""
+          for candidate in \
+            "OneThunder.web/AppBundle" \
+            "OneThunder.web/bin/Release/net10.0/browser-wasm/AppBundle" \
+            "dist/OneThunder.web"
+          do
+            if [ -f "$candidate/index.html" ]; then
+              BUNDLE_DIR="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$BUNDLE_DIR" ]; then
+            echo "ERROR: No se encontró index.html en el bundle publicado."
+            find OneThunder.web -maxdepth 4 -ls || true
+            exit 1
+          fi
+
+          echo "Bundle encontrado en: $BUNDLE_DIR"
+          touch "$BUNDLE_DIR/.nojekyll"
+          ls -lh "$BUNDLE_DIR"
+          echo "BUNDLE_DIR=$BUNDLE_DIR" >> "$GITHUB_ENV"
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ env.BUNDLE_DIR }}
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

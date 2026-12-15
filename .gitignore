@@ -1,3 +1,9 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# 2dog / .NET build artifacts
+bin/
+obj/
+*.sln.old
+OneThunder.web/AppBundle/
