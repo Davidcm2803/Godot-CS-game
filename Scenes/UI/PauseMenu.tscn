@@ -121,6 +121,7 @@ stretch_mode = 5
 custom_minimum_size = Vector2(210, 70)
 layout_mode = 2
 size_flags_horizontal = 4
+tooltip_text = "Salir de la partida al menú principal (mantiene último checkpoint)"
 texture_normal = ExtResource("6_quit_n")
 texture_pressed = ExtResource("7_quit_h")
 texture_hover = ExtResource("7_quit_h")
@@ -145,7 +146,7 @@ stretch_mode = 5
 [node name="HomeButton" type="TextureButton" parent="CenterContainer/Card/Margin/RootVBox/MainPage/QuickRow"]
 custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-tooltip_text = "Volver al nivel inicial"
+tooltip_text = "Salir al menú principal"
 texture_normal = ExtResource("12_hom_n")
 texture_pressed = ExtResource("13_hom_h")
 texture_hover = ExtResource("13_hom_h")

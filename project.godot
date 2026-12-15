@@ -11,13 +11,18 @@ config_version=5
 [application]
 
 config/name="One Thunder"
-run/main_scene="res://Scenes/Level/Level1_Valley.tscn"
+run/main_scene="res://Scenes/UI/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
 SceneTransition="*uid://bc57i2b1khm6c"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
 
 [dotnet]
 

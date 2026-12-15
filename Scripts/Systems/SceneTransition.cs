@@ -6,13 +6,20 @@ using System.Collections.Generic;
 /// Maneja:
 ///   1) Transiciones cinematográficas (Rojo oscuro -> Rojo-negro -> Negro -> Carga -> Fade out)
 ///      que funcionan tanto al descansar en un Checkpoint ("Descansando...") como de pantalla
-///      de carga entre niveles y viaje rápido.
+///      de carga y retorno al menú principal.
 ///   2) Persistencia estilo Souls/Sekiro (enemigos/bosses muertos, vida, pociones).
-///   3) Registro de Checkpoints descubiertos para viaje rápido entre santuarios.
+///   3) Guardado persistente en disco / IndexedDB web (user://save.json) del último punto de control
+///      y santuarios descubiertos, para Continuar partida o Nueva partida desde MainMenu.
 /// </summary>
 public partial class SceneTransition : Node
 {
 	public sealed record CheckpointInfo(string DisplayName, string ScenePath, string NodeName);
+
+	public const string SaveFilePath            = "user://save.json";
+	public const string MainMenuScenePath       = "res://Scenes/UI/MainMenu.tscn";
+	public const string FirstLevelScenePath     = "res://Scenes/Level/Level1_Valley.tscn";
+	public const string FirstCheckpointNodeName = "CheckpointFlame";
+	public const string FirstCheckpointName     = "Valle de Cascadas";
 
 	public static SceneTransition Instance { get; private set; }
 
@@ -26,8 +33,11 @@ public partial class SceneTransition : Node
 	public float SavedHealth         { get; private set; } = 100f;
 	public int   SavedPotions        { get; private set; } = 1;
 
-	public string CheckpointScenePath { get; private set; } = "res://Scenes/Level/Level1_Valley.tscn";
-	public string CheckpointNodeName  { get; private set; } = "CheckpointFlame";
+	public string CheckpointScenePath  { get; private set; } = FirstLevelScenePath;
+	public string CheckpointNodeName   { get; private set; } = FirstCheckpointNodeName;
+	public string SavedZoneDisplayName { get; private set; } = FirstCheckpointName;
+
+	public bool HasSaveFile => Godot.FileAccess.FileExists(SaveFilePath);
 
 	public bool IsTransitioning { get; private set; } = false;
 	public string CurrentScenePath { get; private set; } = "";
@@ -54,8 +64,11 @@ public partial class SceneTransition : Node
 		ProcessMode      = ProcessModeEnum.Always;
 		CurrentScenePath = GetTree()?.CurrentScene?.SceneFilePath ?? "";
 
-		// Checkpoint inicial disponible desde el arranque
-		DiscoverCheckpoint("Valle de Cascadas", "res://Scenes/Level/Level1_Valley.tscn", "CheckpointFlame");
+		// Intenta cargar partida guardada desde user://save.json (escritorio o IndexedDB en Web)
+		if (!LoadProgress())
+		{
+			DiscoverCheckpoint(FirstCheckpointName, FirstLevelScenePath, FirstCheckpointNodeName, autoSave: false);
+		}
 
 		BuildOverlayUI();
 	}
@@ -118,7 +131,7 @@ public partial class SceneTransition : Node
 		return SceneDisplayNames.TryGetValue(scenePath, out string title) ? title : "";
 	}
 
-	public void DiscoverCheckpoint(string displayName, string scenePath, string nodeName)
+	public void DiscoverCheckpoint(string displayName, string scenePath, string nodeName, bool autoSave = true)
 	{
 		if (string.IsNullOrEmpty(scenePath) || string.IsNullOrEmpty(nodeName)) return;
 		foreach (var cp in _discoveredCheckpoints)
@@ -127,6 +140,158 @@ public partial class SceneTransition : Node
 				return;
 		}
 		_discoveredCheckpoints.Add(new CheckpointInfo(displayName, scenePath, nodeName));
+		if (autoSave && HasSaveFile)
+			SaveProgress();
+	}
+
+	// ─── Guardado y carga persistente (user://save.json) ────────────────────
+
+	/// <summary>Guarda el último punto de control y santuarios descubiertos en user://save.json.</summary>
+	public bool SaveProgress()
+	{
+		var cpArray = new Godot.Collections.Array();
+		foreach (var cp in _discoveredCheckpoints)
+		{
+			cpArray.Add(new Godot.Collections.Dictionary
+			{
+				{ "name",  cp.DisplayName },
+				{ "scene", cp.ScenePath },
+				{ "node",  cp.NodeName },
+			});
+		}
+
+		var payload = new Godot.Collections.Dictionary
+		{
+			{ "version",                1 },
+			{ "checkpoint_scene",       CheckpointScenePath },
+			{ "checkpoint_node",        CheckpointNodeName },
+			{ "checkpoint_display",     SavedZoneDisplayName },
+			{ "discovered_checkpoints", cpArray },
+		};
+
+		string jsonText = Json.Stringify(payload, "\t");
+		using var file = Godot.FileAccess.Open(SaveFilePath, Godot.FileAccess.ModeFlags.Write);
+		if (file == null)
+		{
+			GD.PrintErr($"[SceneTransition] No se pudo abrir {SaveFilePath} para escribir: {Godot.FileAccess.GetOpenError()}");
+			return false;
+		}
+		file.StoreString(jsonText);
+		file.Flush();
+		return true;
+	}
+
+	/// <summary>Carga el estado del último checkpoint guardado desde user://save.json.</summary>
+	public bool LoadProgress()
+	{
+		if (!Godot.FileAccess.FileExists(SaveFilePath))
+			return false;
+
+		using var file = Godot.FileAccess.Open(SaveFilePath, Godot.FileAccess.ModeFlags.Read);
+		if (file == null)
+			return false;
+
+		string text = file.GetAsText();
+		if (string.IsNullOrWhiteSpace(text))
+			return false;
+
+		Variant parsed = Json.ParseString(text);
+		if (parsed.VariantType != Variant.Type.Dictionary)
+			return false;
+
+		var dict = parsed.AsGodotDictionary();
+		string scene = dict.TryGetValue("checkpoint_scene", out Variant sVal) ? sVal.AsString() : "";
+		string node  = dict.TryGetValue("checkpoint_node",  out Variant nVal) ? nVal.AsString() : "";
+		string disp  = dict.TryGetValue("checkpoint_display", out Variant dVal) ? dVal.AsString() : "";
+
+		if (string.IsNullOrEmpty(scene) || !ResourceLoader.Exists(scene))
+			return false;
+
+		CheckpointScenePath  = scene;
+		CheckpointNodeName   = string.IsNullOrEmpty(node) ? FirstCheckpointNodeName : node;
+		SavedZoneDisplayName = string.IsNullOrEmpty(disp) ? GetZoneTitle(scene) : disp;
+
+		_discoveredCheckpoints.Clear();
+		if (dict.TryGetValue("discovered_checkpoints", out Variant arrVal) && arrVal.VariantType == Variant.Type.Array)
+		{
+			foreach (Variant item in arrVal.AsGodotArray())
+			{
+				if (item.VariantType != Variant.Type.Dictionary) continue;
+				var cpDict = item.AsGodotDictionary();
+				string cpName  = cpDict.TryGetValue("name",  out Variant vn) ? vn.AsString() : "";
+				string cpScene = cpDict.TryGetValue("scene", out Variant vs) ? vs.AsString() : "";
+				string cpNode  = cpDict.TryGetValue("node",  out Variant vo) ? vo.AsString() : "";
+				if (!string.IsNullOrEmpty(cpScene) && ResourceLoader.Exists(cpScene) && !string.IsNullOrEmpty(cpNode))
+					DiscoverCheckpoint(cpName, cpScene, cpNode, autoSave: false);
+			}
+		}
+
+		// Asegura que el checkpoint inicial y el checkpoint activo existan en la lista
+		DiscoverCheckpoint(FirstCheckpointName, FirstLevelScenePath, FirstCheckpointNodeName, autoSave: false);
+		DiscoverCheckpoint(SavedZoneDisplayName, CheckpointScenePath, CheckpointNodeName, autoSave: false);
+		return true;
+	}
+
+	/// <summary>Elimina el archivo de guardado persistente.</summary>
+	public void DeleteSave()
+	{
+		if (Godot.FileAccess.FileExists(SaveFilePath))
+			DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(SaveFilePath));
+	}
+
+	/// <summary>Inicia una partida nueva desde el Santuario inicial y crea el archivo de guardado.</summary>
+	public void StartNewGame()
+	{
+		if (IsTransitioning) return;
+
+		CheckpointScenePath  = FirstLevelScenePath;
+		CheckpointNodeName   = FirstCheckpointNodeName;
+		SavedZoneDisplayName = FirstCheckpointName;
+
+		_discoveredCheckpoints.Clear();
+		DiscoverCheckpoint(FirstCheckpointName, FirstLevelScenePath, FirstCheckpointNodeName, autoSave: false);
+
+		HasSavedPlayerState = false;
+		SavedHealth         = 100f;
+		SavedPotions        = 1;
+		RespawnAllEnemies();
+
+		SaveProgress();
+
+		PendingSpawnPoint = FirstCheckpointNodeName;
+		RunTransition(FirstLevelScenePath, "Iniciando aventura...", isRest: false);
+	}
+
+	/// <summary>Continúa la partida guardada reapareciendo al jugador en el último checkpoint guardado.</summary>
+	public bool ContinueSavedGame()
+	{
+		if (IsTransitioning) return false;
+		if (!LoadProgress()) return false;
+
+		HasSavedPlayerState = false; // Reaparece con vida y pociones completas en el santuario
+		RespawnAllEnemies();
+		PendingSpawnPoint = CheckpointNodeName;
+
+		string label = string.IsNullOrEmpty(SavedZoneDisplayName)
+			? "Cargando partida..."
+			: $"Cargando...  {SavedZoneDisplayName}";
+		RunTransition(CheckpointScenePath, label, isRest: false);
+		return true;
+	}
+
+	/// <summary>
+	/// Sale de la partida hacia el menú principal preservando el último punto de control guardado.
+	/// Al elegir "Continuar partida" desde el menú, el jugador reaparecerá en ese checkpoint.
+	/// </summary>
+	public void ExitToMainMenu()
+	{
+		if (IsTransitioning) return;
+
+		// Persiste el último checkpoint activo antes de volver al título
+		SaveProgress();
+		GetTree().Paused = false;
+		PendingSpawnPoint = "";
+		RunTransition(MainMenuScenePath, "Volviendo al menú...", isRest: false);
 	}
 
 	/// <summary>Cambia de nivel directamente (sin pantalla de transición; la transición es solo para guardados).</summary>
@@ -171,36 +336,42 @@ public partial class SceneTransition : Node
 	}
 
 	/// <summary>
-	/// Descansa en un checkpoint: transición rojo oscuro -> rojo-negro -> negro con
-	/// "Descansando...", recarga vida/pociones, revive enemigos/bosses y recarga el nivel.
+	/// Descansa en un checkpoint: guarda en user://save.json, ejecuta transición rojo oscuro -> negro
+	/// con "Descansando...", recarga vida/pociones, revive enemigos/bosses y recarga el nivel.
 	/// </summary>
 	public void RestAtCheckpoint(string displayName, string scenePath, string checkpointNodeName, float maxHealth, int maxPotions)
 	{
 		if (IsTransitioning) return;
 
-		DiscoverCheckpoint(displayName, scenePath, checkpointNodeName);
-		CheckpointScenePath = scenePath;
-		CheckpointNodeName  = checkpointNodeName;
-		HasSavedPlayerState = true;
-		SavedHealth         = maxHealth;
-		SavedPotions        = maxPotions;
+		DiscoverCheckpoint(displayName, scenePath, checkpointNodeName, autoSave: false);
+		CheckpointScenePath  = scenePath;
+		CheckpointNodeName   = checkpointNodeName;
+		SavedZoneDisplayName = string.IsNullOrEmpty(displayName) ? GetZoneTitle(scenePath) : displayName;
+		HasSavedPlayerState  = true;
+		SavedHealth          = maxHealth;
+		SavedPotions         = maxPotions;
 		RespawnAllEnemies();
+
+		SaveProgress();
 
 		PendingSpawnPoint = checkpointNodeName;
 		RunTransition(scenePath, "Descansando...", isRest: true);
 	}
 
-	/// <summary>Viaje rápido a otro checkpoint descubierto.</summary>
+	/// <summary>Viaje rápido a otro checkpoint descubierto (también actualiza el punto de guardado).</summary>
 	public void FastTravelTo(CheckpointInfo cp, float maxHealth, int maxPotions)
 	{
 		if (IsTransitioning || cp == null) return;
 
-		CheckpointScenePath = cp.ScenePath;
-		CheckpointNodeName  = cp.NodeName;
-		HasSavedPlayerState = true;
-		SavedHealth         = maxHealth;
-		SavedPotions        = maxPotions;
+		CheckpointScenePath  = cp.ScenePath;
+		CheckpointNodeName   = cp.NodeName;
+		SavedZoneDisplayName = cp.DisplayName;
+		HasSavedPlayerState  = true;
+		SavedHealth          = maxHealth;
+		SavedPotions         = maxPotions;
 		RespawnAllEnemies();
+
+		SaveProgress();
 
 		PendingSpawnPoint = cp.NodeName;
 		RunTransition(cp.ScenePath, $"Descansando...  {cp.DisplayName}", isRest: true);
@@ -215,7 +386,7 @@ public partial class SceneTransition : Node
 		RespawnAllEnemies();
 		PendingSpawnPoint = CheckpointNodeName;
 		string target = string.IsNullOrEmpty(CheckpointScenePath)
-			? "res://Scenes/Level/Level1_Valley.tscn"
+			? FirstLevelScenePath
 			: CheckpointScenePath;
 		RunTransition(target, "Descansando...", isRest: true);
 	}
@@ -235,10 +406,10 @@ public partial class SceneTransition : Node
 		_statusLabel.Modulate = new Color(1f, 1f, 1f, 0f);
 		_statusLabel.Visible  = true;
 
-		float d1 = isRest ? 0.28f : 0.16f;
-		float d2 = isRest ? 0.24f : 0.14f;
-		float d3 = isRest ? 0.26f : 0.14f;
-		float hold = isRest ? 0.30f : 0.14f;
+		float d1      = isRest ? 0.28f : 0.16f;
+		float d2      = isRest ? 0.24f : 0.14f;
+		float d3      = isRest ? 0.26f : 0.14f;
+		float hold    = isRest ? 0.30f : 0.14f;
 		float fadeOut = isRest ? 0.38f : 0.24f;
 
 		var tw = CreateTween();

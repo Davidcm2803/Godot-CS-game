@@ -1,0 +1,303 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/MainMenu.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Resources/Themes/MountainDusk/version A/Previews/Mountain-Dusk.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/audio_normal.png" id="3_aud_n"]
+[ext_resource type="Texture2D" path="res://Resources/Ui/MenuButtons/audio_hover.png" id="4_aud_h"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.05, 0.04, 0.07, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.14, 0.18, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_n"]
+bg_color = Color(0.52, 0.08, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.92, 0.36, 0.34, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_primary_h"]
+bg_color = Color(0.68, 0.12, 0.16, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.72, 0.56, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_n"]
+bg_color = Color(0.11, 0.1, 0.15, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.34, 0.46, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_h"]
+bg_color = Color(0.19, 0.16, 0.25, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.84, 0.24, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="MainMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Vignette" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.05, 0.62)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 34
+theme_override_constants/margin_bottom = 28
+
+[node name="RootVBox" type="VBoxContainer" parent="CenterContainer/Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.9, 1)
+theme_override_font_sizes/font_size = 38
+text = "ONE THUNDER"
+horizontal_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="CenterContainer/Card/Margin/RootVBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.78, 0.14, 0.18, 0.92)
+
+[node name="Subtitle" type="Label" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.34, 0.36, 1)
+theme_override_font_sizes/font_size = 13
+text = "A C C I Ó N   ·   P A R R Y   ·   P O S T U R A"
+horizontal_alignment = 1
+
+[node name="MainPage" type="VBoxContainer" parent="CenterContainer/Card/Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 11
+
+[node name="SaveInfoLabel" type="Label" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 13
+text = "Último punto de control: Valle de Cascadas"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.96, 0.92, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_primary_h")
+text = "CONTINUAR PARTIDA"
+
+[node name="NewGameButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.93, 0.97, 1)
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_h")
+text = "NUEVA PARTIDA"
+
+[node name="ControlsButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.89, 0.94, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_h")
+text = "CONTROLES"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/MainPage"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.72, 0.74, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_h")
+text = "SALIR"
+
+[node name="ControlsPage" type="VBoxContainer" parent="CenterContainer/Card/Margin/RootVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ControlsText" type="Label" parent="CenterContainer/Card/Margin/RootVBox/ControlsPage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.94, 1)
+theme_override_font_sizes/font_size = 15
+text = "A / D           Moverse
+Espacio / W     Saltar
+Clic Izq.       Ataque de onda / Descansar
+Clic Der.       Jalar y cambiar de lado
+E               Ataque básico / aéreo
+Shift           Dash (invencible)
+Q               Parry (en el impacto)
+F               Poción (cura 100% vida)
+V               Viaje rápido en santuario
+Esc             Pausa / Salir al menú"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/ControlsPage"]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_h")
+text = "VOLVER"
+
+[node name="ConfirmNewGamePage" type="VBoxContainer" parent="CenterContainer/Card/Margin/RootVBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ConfirmText" type="Label" parent="CenterContainer/Card/Margin/RootVBox/ConfirmNewGamePage"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "Ya existe una partida guardada.
+¿Quieres iniciar una nueva aventura desde el inicio?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ConfirmRow" type="HBoxContainer" parent="CenterContainer/Card/Margin/RootVBox/ConfirmNewGamePage"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ConfirmYesButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/ConfirmNewGamePage/ConfirmRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_primary_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_primary_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_primary_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_primary_h")
+text = "SÍ, NUEVA PARTIDA"
+
+[node name="ConfirmCancelButton" type="Button" parent="CenterContainer/Card/Margin/RootVBox/ConfirmNewGamePage/ConfirmRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_n")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_h")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_h")
+text = "CANCELAR"
+
+[node name="AudioButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -74.0
+offset_top = -74.0
+offset_right = -22.0
+offset_bottom = -22.0
+grow_horizontal = 0
+grow_vertical = 0
+tooltip_text = "Silenciar sonido"
+texture_normal = ExtResource("3_aud_n")
+texture_pressed = ExtResource("4_aud_h")
+texture_hover = ExtResource("4_aud_h")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Footer" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -34.0
+offset_right = 380.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.75, 0.74, 0.8, 0.72)
+theme_override_font_sizes/font_size = 12
+text = "One Thunder · Godot 4.7 C#"

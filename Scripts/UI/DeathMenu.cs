@@ -71,7 +71,11 @@ public partial class DeathMenu : Control
 
 	private void OnQuitPressed()
 	{
+		Visible = false;
 		GetTree().Paused = false;
-		GetTree().Quit();
+		if (SceneTransition.Instance != null)
+			SceneTransition.Instance.ExitToMainMenu();
+		else
+			GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SceneTransition.MainMenuScenePath);
 	}
 }

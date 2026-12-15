@@ -44,9 +44,9 @@ public partial class PauseMenu : Control
 		_controlsBtn.Pressed += ShowControls;
 		_backBtn.Pressed     += ShowMain;
 		_restartBtn.Pressed  += RestartLevel;
-		_homeBtn.Pressed     += GoToFirstLevel;
+		_homeBtn.Pressed     += ExitToMainMenu;
 		_audioBtn.Pressed    += ToggleMute;
-		_quitBtn.Pressed     += QuitGame;
+		_quitBtn.Pressed     += ExitToMainMenu;
 
 		// Animación sutil de escala al pasar el mouse por encima
 		foreach (var btn in new[] { _resumeBtn, _controlsBtn, _quitBtn, _restartBtn, _homeBtn, _audioBtn, _backBtn })
@@ -136,11 +136,13 @@ public partial class PauseMenu : Control
 		GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
 	}
 
-	private void GoToFirstLevel()
+	private void ExitToMainMenu()
 	{
 		CloseMenu();
-		if (!string.IsNullOrEmpty(FirstLevelPath))
-			GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, FirstLevelPath);
+		if (SceneTransition.Instance != null)
+			SceneTransition.Instance.ExitToMainMenu();
+		else
+			GetTree().CallDeferred(SceneTree.MethodName.ChangeSceneToFile, SceneTransition.MainMenuScenePath);
 	}
 
 	private void ToggleMute()
@@ -162,8 +164,7 @@ public partial class PauseMenu : Control
 
 	private void QuitGame()
 	{
-		GetTree().Paused = false;
-		GetTree().Quit();
+		ExitToMainMenu();
 	}
 
 	private void AnimateHover(Control target, float scale)
